@@ -1,4 +1,4 @@
-const CACHE_NAME = 'civique-exam-v2.90';
+const CACHE_NAME = 'civique-exam-v2.91';
 const urlsToCache = [
    '/',
    '/404.html',
