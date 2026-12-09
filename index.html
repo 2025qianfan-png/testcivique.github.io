@@ -75,6 +75,58 @@
   </div>
 </section>
 
+<!-- VIDEO PROMO -->
+<section class="video-section">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-tag" id="videoTag">VIDÉO</span>
+      <h2 id="videoTitle">Découvrez Mille Voiles en vidéo</h2>
+      <p id="videoSub">Une minute pour comprendre qui nous sommes et comment nous vous accompagnons</p>
+    </div>
+
+    <!-- Le "slot" garde la place dans la page quand la vidéo passe en fenêtre flottante -->
+    <div class="video-slot" id="vpSlot">
+      <div class="video-player is-paused is-muted" id="vpPlayer">
+        <video id="promoVideo" muted playsinline autoplay preload="auto" poster="icons/logo.png">
+          <source src="videos/promo.mp4" type="video/mp4">
+        </video>
+
+        <!-- Clic n'importe où sur la vidéo = lecture / pause -->
+        <button type="button" class="vp-surface" id="vpSurface" aria-label="Lecture">
+          <span class="vp-bigplay">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          </span>
+        </button>
+
+        <!-- Barre de contrôle -->
+        <div class="vp-bar">
+          <button type="button" class="vp-btn" id="vpPlay" aria-label="Lecture">
+            <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+          </button>
+
+          <div class="vp-progress" id="vpProgress" role="slider" aria-label="Progression" tabindex="0">
+            <div class="vp-track"><div class="vp-fill" id="vpFill"></div></div>
+          </div>
+
+          <button type="button" class="vp-btn" id="vpMute" aria-label="Activer le son">
+            <svg class="ico-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+
+          <!-- visibles uniquement en mode flottant -->
+          <button type="button" class="vp-btn vp-float-only" id="vpBack" aria-label="Retour à la vidéo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="vp-btn vp-float-only" id="vpClose" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- POURQUOI MILLE VOILES -->
 <section id="pourquoi">
   <div class="container">
