@@ -19,6 +19,17 @@ const dict = {
     heroBtn2: "Nous contacter",
     heroBadge: "Depuis 2025",
 
+    videoTag: "VIDÉO",
+    videoTitle: "Découvrez Mille Voiles en vidéo",
+    videoSub: "Une minute pour comprendre qui nous sommes et comment nous vous accompagnons",
+    vidLblPlay: "Lecture",
+    vidLblPause: "Pause",
+    vidLblMute: "Couper le son",
+    vidLblUnmute: "Activer le son",
+    vidLblClose: "Fermer la vidéo",
+    vidLblBack: "Revenir à la vidéo",
+    vidLblSeek: "Progression de la vidéo",
+
     whyTag: "POURQUOI NOUS",
     whyTitle: "Pourquoi Mille Voiles ?",
     whySub: "Un accompagnement sérieux, pratique et humain",
@@ -113,6 +124,17 @@ const dict = {
     heroBtn1: "了解我们的课程",
     heroBtn2: "联系我们",
     heroBadge: "成立于2025年",
+
+    videoTag: "宣传视频",
+    videoTitle: "用视频认识千帆协会",
+    videoSub: "一分钟了解我们是谁，以及我们如何帮助你",
+    vidLblPlay: "播放",
+    vidLblPause: "暂停",
+    vidLblMute: "静音",
+    vidLblUnmute: "开启声音",
+    vidLblClose: "关闭视频",
+    vidLblBack: "回到视频位置",
+    vidLblSeek: "视频进度",
 
     whyTag: "为什么选择我们",
     whyTitle: "为什么选择千帆协会？",
@@ -210,6 +232,8 @@ function switchLanguage(lang) {
     }
   });
 
+  if (typeof updateVideoUI === 'function') updateVideoUI();
+
   document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
   if (lang === 'fr') {
     document.getElementById('langFr').classList.add('active');
@@ -291,6 +315,143 @@ window.addEventListener('scroll', () => {
     }
   });
 });
+
+// ============================================
+// PROMO VIDEO : autoplay, clic = pause, fenêtre flottante
+// ============================================
+const promoVideo = document.getElementById('promoVideo');
+const vpSlot     = document.getElementById('vpSlot');
+const vpPlayer   = document.getElementById('vpPlayer');
+const vpSurface  = document.getElementById('vpSurface');
+const vpPlay     = document.getElementById('vpPlay');
+const vpMute     = document.getElementById('vpMute');
+const vpClose    = document.getElementById('vpClose');
+const vpBack     = document.getElementById('vpBack');
+const vpProgress = document.getElementById('vpProgress');
+const vpFill     = document.getElementById('vpFill');
+
+let userPaused = false;  // le visiteur a lui-même mis en pause
+let dismissed  = false;  // le visiteur a fermé la fenêtre flottante
+
+function setLabel(el, text) {
+  el.setAttribute('aria-label', text);
+  el.setAttribute('title', text);
+}
+
+function updateVideoUI() {
+  if (!promoVideo) return;
+  const t = dict[currentLang];
+  const playing = !promoVideo.paused && !promoVideo.ended;
+
+  vpPlayer.classList.toggle('is-paused', !playing);
+  vpPlayer.classList.toggle('is-muted', promoVideo.muted);
+
+  const playLabel = playing ? t.vidLblPause : t.vidLblPlay;
+  setLabel(vpSurface, playLabel);
+  setLabel(vpPlay, playLabel);
+  setLabel(vpMute, promoVideo.muted ? t.vidLblUnmute : t.vidLblMute);
+  setLabel(vpClose, t.vidLblClose);
+  setLabel(vpBack, t.vidLblBack);
+  vpProgress.setAttribute('aria-label', t.vidLblSeek);
+}
+
+function tryPlay() {
+  const p = promoVideo.play();
+  if (p && typeof p.catch === 'function') p.catch(updateVideoUI); // autoplay bloqué : le bouton lecture reste affiché
+}
+
+function togglePlay() {
+  if (promoVideo.paused || promoVideo.ended) {
+    userPaused = false;
+    if (promoVideo.ended) promoVideo.currentTime = 0;
+    tryPlay();
+  } else {
+    userPaused = true;
+    promoVideo.pause();
+  }
+}
+
+if (promoVideo) {
+  // Fichier vidéo introuvable : on masque la section proprement
+  const source = promoVideo.querySelector('source');
+  if (source) {
+    source.addEventListener('error', () => {
+      const section = promoVideo.closest('.video-section');
+      if (section) section.style.display = 'none';
+    });
+  }
+
+  vpSurface.addEventListener('click', togglePlay);
+  vpPlay.addEventListener('click', togglePlay);
+
+  vpMute.addEventListener('click', () => {
+    promoVideo.muted = !promoVideo.muted;
+    if (!promoVideo.muted && promoVideo.volume === 0) promoVideo.volume = 1;
+    updateVideoUI();
+  });
+
+  // Barre de progression : clic ou flèches gauche/droite pour avancer
+  function seekFromEvent(e) {
+    if (!promoVideo.duration) return;
+    const rect = vpProgress.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    promoVideo.currentTime = ratio * promoVideo.duration;
+  }
+  vpProgress.addEventListener('click', seekFromEvent);
+  vpProgress.addEventListener('keydown', e => {
+    if (!promoVideo.duration) return;
+    if (e.key === 'ArrowRight') promoVideo.currentTime = Math.min(promoVideo.duration, promoVideo.currentTime + 5);
+    if (e.key === 'ArrowLeft')  promoVideo.currentTime = Math.max(0, promoVideo.currentTime - 5);
+  });
+
+  promoVideo.addEventListener('timeupdate', () => {
+    if (promoVideo.duration) {
+      vpFill.style.width = (promoVideo.currentTime / promoVideo.duration * 100) + '%';
+    }
+  });
+
+  ['play', 'pause', 'ended', 'volumechange'].forEach(ev =>
+    promoVideo.addEventListener(ev, updateVideoUI)
+  );
+
+  // ----- Fenêtre flottante -----
+  function setFloating(on) {
+    vpPlayer.classList.toggle('is-floating', on);
+  }
+
+  vpClose.addEventListener('click', () => {
+    dismissed = true;
+    userPaused = true;
+    promoVideo.pause();
+    setFloating(false);
+  });
+
+  vpBack.addEventListener('click', () => {
+    const navOffset = (document.querySelector('.main-nav')?.offsetHeight || 0) +
+                      (document.querySelector('.lang-toggle')?.offsetHeight || 0);
+    const top = vpSlot.getBoundingClientRect().top + window.pageYOffset - navOffset - 30;
+    window.scrollTo({ top, behavior: 'smooth' });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      // Flottant seulement si le visiteur a dépassé la vidéo en descendant
+      const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      setFloating(scrolledPast && !dismissed);
+    }, { threshold: 0 }).observe(vpSlot);
+  }
+
+  // Onglet en arrière-plan : pause ; retour : reprise (sauf pause volontaire)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      promoVideo.pause();
+    } else if (!userPaused && !promoVideo.ended) {
+      tryPlay();
+    }
+  });
+
+  updateVideoUI();
+}
 
 // ============================================
 // INIT
