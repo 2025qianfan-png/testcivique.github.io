@@ -1284,3 +1284,19 @@ html { overflow-x: clip; }
   .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
   .hero-buttons { flex-direction: column; }
 }
+
+/* ============================================
+   FIX · MENU HAMBURGER
+   1) backdrop-filter sur .main-nav enfermait le menu (position: fixed)
+      dans la barre de navigation au lieu de tout l'écran ;
+   2) le z-index 1000 de .main-nav plaçait le menu sous le voile
+      (.nav-backdrop, 1400) : chaque clic tombait sur le voile.
+   ============================================ */
+@media (max-width: 768px) {
+  .main-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.97);
+    z-index: 1600;
+  }
+}
