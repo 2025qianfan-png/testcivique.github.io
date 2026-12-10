@@ -49,10 +49,12 @@ button { font-family: inherit; cursor: pointer; }
 section { padding: 78px 0; }
 section[id] { scroll-margin-top: 130px; }
 
-/* ---------- langue ---------- */
-.language-toggle {
-  position: fixed; top: 16px; right: 16px; z-index: 1200;
-  display: flex; gap: 4px; padding: 5px;
+/* ---------- langue : DANS la barre de navigation ---------- */
+/* Le sélecteur vit dans .main-nav, jamais en position fixe :
+   un bouton flottant recouvrait la navigation et cachait
+   les liens (connexion, espace étudiant) quand on défilait. */
+.language-toggle, .lang-toggle {
+  display: flex; gap: 4px; padding: 5px; flex-shrink: 0;
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -104,7 +106,7 @@ section[id] { scroll-margin-top: 130px; }
 .nav-container { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; padding-bottom: 10px; }
 .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--brand); font-size: 1.1rem; }
 .nav-brand i { color: var(--orange); }
-.nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 .nav-links > a {
   color: var(--text); font-weight: 600; font-size: 0.93rem;
   padding: 8px 14px; border-radius: 999px; transition: all 0.25s ease; white-space: nowrap;
@@ -130,7 +132,7 @@ section[id] { scroll-margin-top: 130px; }
   display: none; position: absolute; right: 0; top: calc(100% + 10px); min-width: 210px;
   background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 8px; z-index: 1100;
 }
-.user-dropdown.open { display: block; }
+.user-dropdown.open, .user-dropdown.show { display: block; }
 .user-dropdown a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; color: var(--text); font-weight: 600; font-size: 0.92rem; }
 .user-dropdown a:hover { background: rgba(26, 42, 92, 0.06); color: var(--brand); }
 
@@ -194,9 +196,15 @@ section[id] { scroll-margin-top: 130px; }
 .section-header p { color: var(--text-light); font-size: 1.02rem; }
 
 /* ---------- grilles et cartes papier ---------- */
-.exams-grid, .courses-grid, .resources-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 26px;
-}
+/* Nombre de colonnes FIXE par grille : jamais de rangée 3 + 1.
+   Examens : 2 colonnes (comme à l'origine).
+   Cours : 4 colonnes (comme à l'origine), 2 sur tablette.
+   Ressources : 3 colonnes (comme à l'origine), 2 sur tablette.
+   Avis : 3 colonnes, 2 sur tablette. */
+.exams-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+.courses-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.resources-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feedback-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .exam-card, .course-card, .resource-card, .feedback-card {
   background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 26px;
   box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
@@ -210,6 +218,10 @@ section[id] { scroll-margin-top: 130px; }
 }
 .exam-card h3, .course-card h3, .resource-card h3 { font-size: 1.2rem; margin: 14px 0 8px; }
 .exam-card p, .course-card p, .resource-card .card-desc { color: var(--text-light); font-size: 0.95rem; }
+.course-card { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.course-meta { justify-content: center; }
+.resource-card { text-align: center; }
+.resource-card .icon-wrapper { margin: 0 auto; }
 .course-card.featured { border: 2px solid rgba(230, 126, 34, 0.55); }
 .featured-badge {
   position: absolute; top: 16px; right: 16px; padding: 5px 12px; border-radius: 999px;
@@ -238,7 +250,7 @@ section[id] { scroll-margin-top: 130px; }
 .course-icon i, .exam-icon i, .icon-wrapper i { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
 
 /* ---------- avis ---------- */
-.feedback-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+/* .feedback-list : colonnes fixes, voir « grilles et cartes papier » ci-dessus */
 .feedback-card { cursor: default; }
 .feedback-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .feedback-card-name { font-weight: 800; color: var(--brand); }
@@ -388,12 +400,16 @@ section[id] { scroll-margin-top: 130px; }
   .user-info { align-self: stretch; justify-content: center; }
   .hero { padding: 44px 0; }
   .hero-content { grid-template-columns: 1fr; gap: 30px; }
+  .hero-text { text-align: center; }
+  .hero-text p { margin-left: auto; margin-right: auto; }
+  .hero-buttons { justify-content: center; }
+  .exams-grid { grid-template-columns: 1fr; }
   .hero h2 { font-size: 2rem; }
   .hero-image-wrapper { transform: none; }
   .section-header h2 { font-size: 1.9rem; }
   .exam-card:nth-child(n), .course-card:nth-child(n), .resource-card:nth-child(n) { transform: none; }
   .modal-content { padding: 28px 22px; }
-  .language-toggle { top: 10px; right: 10px; }
+  .language-toggle, .lang-toggle { margin-left: auto; }
   .lang-btn { padding: 7px 11px; font-size: 0.8rem; }
 }
 
@@ -434,16 +450,6 @@ html { overflow-x: hidden; }
 .container {
   padding-left: max(22px, env(safe-area-inset-left));
   padding-right: max(22px, env(safe-area-inset-right));
-}
-
-/* le sélecteur de langue existe sous deux noms selon la page */
-.lang-toggle {
-  position: fixed; top: 16px; right: 16px; z-index: 1200;
-  display: flex; gap: 4px; padding: 5px;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 999px; box-shadow: 0 8px 24px rgba(15, 26, 58, 0.14);
 }
 
 /* boutons génériques .btn (cours-civique et autres pages) */
@@ -600,10 +606,6 @@ html { overflow-x: hidden; }
 
 /* ---------- mobile : tout tient dans l'écran ---------- */
 @media (max-width: 768px) {
-  .language-toggle, .lang-toggle {
-    top: calc(10px + env(safe-area-inset-top));
-    right: calc(10px + env(safe-area-inset-right));
-  }
   .header-logo i { width: 64px; height: 64px; font-size: 1.7rem; }
   .hero-banner { transform: none; margin-top: 26px; }
   .hero-banner img { aspect-ratio: 16 / 10; }
@@ -641,3 +643,45 @@ html { overflow-x: hidden; }
 .feature-card:nth-child(5) .feature-icon { background: url('images/civique/med-heart.jpg') center / cover no-repeat; }
 .feature-card:nth-child(6) .feature-icon { background: url('images/civique/med-grow.jpg') center / cover no-repeat; }
 .feature-card .feature-icon i { display: none; }
+
+/* ---------- tablette : 2 colonnes pour cours et ressources ---------- */
+@media (max-width: 1024px) {
+  .courses-grid { grid-template-columns: repeat(2, 1fr); }
+  .resources-grid { grid-template-columns: repeat(2, 1fr); }
+  .feedback-list { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ============================================================
+   TONS D'ORIGINE PAR PAGE
+   Chaque page garde SA couleur d'avant, pas celle de l'accueil.
+   Français : orange chaud (#e67e22 -> #f39c12), comme à l'origine.
+   Civique : bleu (#004080 -> #0066cc) + jaune (#ffd633).
+   ============================================================ */
+body.page-fr { --accent: #e67e22; --accent-dark: #d35400; --accent-light: #f39c12; --accent-grad: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); }
+body.page-fr .main-header { background: var(--accent-grad); }
+body.page-fr .lang-btn.active { background: url('images/ui/btn-orange.jpg') center / 100% 100% no-repeat; box-shadow: 0 6px 16px rgba(230, 126, 34, 0.3); }
+body.page-fr .btn-primary { background: url('images/ui/orn-boat.png') left 18px center / 24px auto no-repeat, url('images/ui/btn-orange.jpg') center / 100% 100% no-repeat; box-shadow: 0 10px 24px rgba(230, 126, 34, 0.32); }
+body.page-fr .nav-links > a.active { background: url('images/ui/btn-orange.jpg') center / 100% 100% no-repeat; box-shadow: 0 6px 16px rgba(230, 126, 34, 0.25); }
+body.page-fr .btn-outline { color: var(--accent-dark); border-color: rgba(230, 126, 34, 0.4); }
+body.page-fr .btn-outline:hover { border-color: var(--accent); }
+body.page-fr .course-level, body.page-fr .exam-level { background: none; color: var(--accent); }
+body.page-fr .course-meta i, body.page-fr .exam-details i { color: var(--accent); }
+body.page-fr .click-hint { color: var(--accent); }
+body.page-fr .course-card.featured { border-color: var(--accent); }
+body.page-fr .exam-icon, body.page-fr .icon-wrapper { background: url('images/ui/btn-orange.jpg') center / cover no-repeat; }
+
+body.page-civique { --accent: #004080; --accent-dark: #002a5c; --accent-light: #0066cc; --accent-grad: linear-gradient(135deg, #004080 0%, #0066cc 100%); }
+body.page-civique .main-header { background: var(--accent-grad); }
+body.page-civique .lang-btn.active { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: var(--accent-dark); box-shadow: 0 6px 16px rgba(0, 64, 128, 0.3); }
+body.page-civique .btn-primary, body.page-civique .btn-features { background: url('images/ui/orn-boat.png') left 18px center / 24px auto no-repeat, url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: var(--accent-dark); text-shadow: none; box-shadow: 0 10px 24px rgba(0, 64, 128, 0.28); }
+body.page-civique .nav-links > a.active { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: var(--accent-dark); box-shadow: 0 6px 16px rgba(0, 64, 128, 0.25); }
+body.page-civique .btn-outline { color: var(--accent); border-color: rgba(0, 64, 128, 0.35); }
+body.page-civique .btn-outline:hover { border-color: var(--accent); }
+body.page-civique .cours-badge.debutant { background: #3498db; color: #fff; }
+body.page-civique .cours-badge.intermediaire { background: #e67e22; color: #fff; }
+body.page-civique .cours-badge.avance { background: #e74c3c; color: #fff; }
+body.page-civique .cours-badge.populaire { background: #ffd633; color: #004080; }
+body.page-civique .cours-price { color: var(--accent); }
+body.page-civique .module-number { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; color: var(--accent-dark); }
+body.page-civique .cours-details i { color: var(--accent-light); }
+body.page-civique .header-logo i { color: var(--accent); }

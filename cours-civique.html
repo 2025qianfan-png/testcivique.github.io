@@ -9,17 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="site.css">
 </head>
-<body>
-
-<!-- LANGUAGE TOGGLE -->
-<div class="lang-toggle">
-    <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')">
-        <i class="fas fa-globe"></i> FR
-    </button>
-    <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')">
-        <i class="fas fa-globe"></i> 中文
-    </button>
-</div>
+<body class="page-civique">
 
 <!-- HEADER -->
 <header class="main-header">
@@ -42,13 +32,17 @@
         <a href="index.html" class="nav-brand">
             <i class="fas fa-sailboat"></i> <span id="navBrand">Mille Voiles</span>
         </a>
-        <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
         <div class="nav-links" id="navLinks">
             <a href="examen-civique.html" id="navBack"><i class="fas fa-arrow-left"></i> <span id="navBackText">Retour</span></a>
             <a href="#debutant" id="navDebutant">Débutant</a>
             <a href="#intermediaire" id="navIntermediaire">Intermédiaire</a>
             <a href="#avance" id="navAvance">Avancé</a>
         </div>
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')"><i class="fas fa-globe"></i> FR</button>
+            <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')"><i class="fas fa-globe"></i> 中文</button>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
     </div>
 </nav>
 

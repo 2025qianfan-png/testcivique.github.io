@@ -129,13 +129,12 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 .btn-secondary:hover { transform: translateY(-3px); background: #fff; }
 
 /* ---------- langue FR / 中文 ---------- */
+/* Le sélecteur vit dans la barre de navigation, jamais en
+   position fixe : il recouvrait la navigation quand on défilait. */
 .lang-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 3000;
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(26, 42, 92, 0.12);
   border-radius: 999px;
@@ -219,7 +218,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 .nav-brand { font-weight: 800; color: var(--brand); font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
 .nav-brand i { color: var(--orange); }
 
-.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 
 .nav-links a {
   padding: 9px 15px;
@@ -983,7 +982,6 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
   .hero-buttons .btn-primary, .hero-buttons .btn-secondary { width: 100%; justify-content: center; }
   .about-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat-number { font-size: 1.3rem; }
-  .lang-toggle { top: 10px; right: 10px; }
 }
 
 /* ---------- mouvement doux uniquement ---------- */
@@ -1121,6 +1119,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
     justify-content: space-between;
   }
   .nav-toggle { display: flex; }
+  .lang-toggle { margin-left: auto; }
   /* menu cache par defaut, il s'ouvre sous la barre */
   .nav-links {
     display: none;
@@ -1255,10 +1254,6 @@ html { overflow-x: hidden; }
 }
 
 @media (max-width: 768px) {
-  .lang-toggle {
-    top: calc(10px + env(safe-area-inset-top));
-    right: calc(10px + env(safe-area-inset-right));
-  }
   .video-player.is-floating {
     width: min(260px, calc(100vw - 28px));
     right: calc(14px + env(safe-area-inset-right));

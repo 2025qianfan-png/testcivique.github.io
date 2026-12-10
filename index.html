@@ -11,12 +11,6 @@
 </head>
 <body>
 
-<!-- LANGUAGE TOGGLE -->
-<div class="lang-toggle">
-  <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')"><i class="fas fa-globe"></i> FR</button>
-  <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')"><i class="fas fa-globe"></i> 中文</button>
-</div>
-
 <!-- HEADER -->
 <header class="main-header">
   <div class="container">
@@ -38,7 +32,6 @@
   <div class="container">
     <div class="nav-inner">
       <div class="nav-brand"><i class="fas fa-sailboat"></i> Mille Voiles</div>
-      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navLinks">
         <a href="#accueil" class="active"><i class="fas fa-home"></i> <span id="navHome">Accueil</span></a>
         <a href="#pourquoi"><i class="fas fa-star"></i> <span id="navWhy">Pourquoi nous</span></a>
@@ -46,6 +39,11 @@
         <a href="#presentation"><i class="fas fa-info-circle"></i> <span id="navAbout">Association</span></a>
         <a href="#contact"><i class="fas fa-envelope"></i> <span id="navContact">Contact</span></a>
       </div>
+      <div class="lang-toggle">
+          <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')"><i class="fas fa-globe"></i> FR</button>
+          <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')"><i class="fas fa-globe"></i> 中文</button>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
     </div>
   </div>
 </nav>
