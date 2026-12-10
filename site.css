@@ -722,3 +722,12 @@ body.page-civique .header-logo i { color: var(--accent); }
 .hero-petals span:nth-child(7) { left: 82%; animation-delay: -7s; }
 .hero-petals span:nth-child(8) { left: 93%; animation-delay: -1s; animation-duration: 13s; }
 @keyframes heroPetalFall { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 8% { opacity: 1; } 100% { transform: translateY(560px) translateX(34px) rotate(320deg); opacity: 0.9; } }
+
+/* ---------- Personnalisation : bande rêve de fermeture ---------- */
+.dream-band { position: relative; padding: 96px 20px; background: url('images/fr/dream-band.jpg') center / cover no-repeat; color: #fff; text-align: center; overflow: hidden; }
+.dream-band::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 26, 58, 0.28), rgba(15, 26, 58, 0.58)); }
+.dream-band-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+.dream-band h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.2rem; line-height: 1.35; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); margin-bottom: 14px; }
+.dream-band h2 .highlight { color: #ffd633; }
+.dream-band p { font-size: 1.05rem; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); margin-bottom: 28px; }
+.dream-band .btn-primary { display: inline-flex; }
