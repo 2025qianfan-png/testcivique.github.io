@@ -2599,3 +2599,35 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 
 /* icone du bloc "Pret a commencer ?" : fond peint bleu ciel */
 .page-hub .pre-register-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; color: #fff; }
+
+/* ---------- boutons peints (bleu ciel d'origine, pas de bleu marine) ---------- */
+.page-hub .btn-primary { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); border-color: transparent; box-shadow: 0 10px 24px rgba(0, 102, 204, 0.35); }
+.page-hub .btn-orange { background: url('images/ui/btn-orange.jpg') center / 100% 100% no-repeat; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); border-color: transparent; box-shadow: 0 10px 24px rgba(230, 126, 34, 0.35); }
+.page-hub .btn-success { background: url('images/ui/btn-green.jpg') center / 100% 100% no-repeat; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); border-color: transparent; box-shadow: 0 10px 24px rgba(39, 174, 96, 0.35); }
+.page-hub .btn-pre-register { background: url('images/ui/btn-gold.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); text-shadow: none; border-color: transparent; box-shadow: 0 10px 24px rgba(243, 156, 18, 0.35); }
+.page-hub .btn-outline-light { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; text-shadow: none; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2); }
+
+/* ---------- bannieres d'illustration des sections ---------- */
+.page-hub .themes-art, .page-hub .kpi-art, .page-hub .faq-art { width: 100%; height: 200px; border-radius: 24px; overflow: hidden; margin: 6px 0 28px; box-shadow: 0 14px 30px rgba(0, 64, 128, 0.16); }
+.page-hub .themes-art img, .page-hub .kpi-art img, .page-hub .faq-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- icones des themes : fonds peints ---------- */
+.page-hub .theme-card:nth-child(1) .theme-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; color: #fff; }
+.page-hub .theme-card:nth-child(2) .theme-icon { background: url('images/ui/btn-gold.jpg') center / cover no-repeat; color: var(--primary-blue); }
+.page-hub .theme-card:nth-child(3) .theme-icon { background: url('images/ui/btn-orange.jpg') center / cover no-repeat; color: #fff; }
+.page-hub .theme-card:nth-child(4) .theme-icon { background: url('images/ui/btn-green.jpg') center / cover no-repeat; color: #fff; }
+.page-hub .theme-card:nth-child(5) .theme-icon { background: url('images/ui/btn-pink.jpg') center / cover no-repeat; color: #fff; }
+
+/* ---------- navigation : lien de la section en cours surligne ---------- */
+.page-hub .nav-links a.active { color: var(--primary-light-blue) !important; font-weight: 700; background: rgba(0, 102, 204, 0.1); border-radius: 999px; }
+
+/* ---------- modales personnalisees Miyazaki ---------- */
+.page-hub .modal-content { background: #fffdf6 linear-gradient(180deg, rgba(0, 102, 204, 0.06), rgba(255, 255, 255, 0)); border-radius: 28px 22px 26px 20px; border: 2px solid rgba(0, 102, 204, 0.25); box-shadow: 0 24px 60px rgba(0, 64, 128, 0.28); overflow: hidden; animation: modalPop 0.35s ease; }
+.page-hub .modal-content::before { content: ''; position: absolute; top: 10px; right: 14px; width: 52px; height: 52px; background: url('images/ui/orn-flower.png') center / contain no-repeat; pointer-events: none; }
+.page-hub .modal-content::after { content: ''; position: absolute; bottom: 8px; left: 12px; width: 56px; height: 40px; background: url('images/ui/orn-boat.png') center / contain no-repeat; pointer-events: none; opacity: 0.85; }
+.page-hub .modal-header { border-bottom: 2px dashed rgba(0, 102, 204, 0.35); }
+.page-hub .modal-header h3 { font-family: 'Zhi Mang Xing', cursive; font-size: 1.7rem; color: var(--primary-blue); }
+.page-hub .modal-header .close-modal { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-radius: 50%; color: var(--primary-blue); }
+.page-hub .modal-body input, .page-hub .modal-body select { border-radius: 14px; background: rgba(0, 102, 204, 0.06); }
+.page-hub .modal-body input:focus, .page-hub .modal-body select:focus { border-color: var(--primary-light-blue); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.18); outline: none; }
+@keyframes modalPop { from { transform: translateY(16px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }

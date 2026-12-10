@@ -1718,3 +1718,35 @@ window.fixTestButtons = fixTestButtons;
 window.toggleFAQAnswers = toggleFAQAnswers;
 window.loadMoreFeedback = loadMoreFeedback;
 window.loadFeedbacks = loadFeedbacks;
+
+// ---------- navigation : surligner la section en cours quand on defile ----------
+(function() {
+  var map = [
+    ['tests', 'navTests'],
+    ['thematiques', 'navThemes'],
+    ['situation', 'navSituation'],
+    ['politique', 'navPolicy'],
+    ['faq', 'navFAQ'],
+    ['contact', 'navContact']
+  ];
+  var links = {};
+  map.forEach(function(pair) {
+    var el = document.getElementById(pair[1]);
+    if (el) links[pair[0]] = el;
+  });
+  function setActive(id) {
+    Object.keys(links).forEach(function(key) {
+      links[key].classList.toggle('active', key === id);
+    });
+  }
+  if (!('IntersectionObserver' in window) || !Object.keys(links).length) return;
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) setActive(entry.target.id);
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  map.forEach(function(pair) {
+    var sec = document.getElementById(pair[0]);
+    if (sec) observer.observe(sec);
+  });
+})();
