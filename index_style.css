@@ -587,8 +587,8 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 .why-item:hover { transform: rotate(0deg) translateY(-7px); box-shadow: var(--shadow-hover); }
 
 .why-icon {
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   margin: 0 auto 18px;
   border-radius: 50%;
   display: flex;
@@ -633,9 +633,9 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 
 /* l'icone, un petit drapeau a cheval sur l'illustration */
 .card-icon {
-  width: 70px;
-  height: 70px;
-  margin: -36px auto 16px;
+  width: 82px;
+  height: 82px;
+  margin: -42px auto 16px;
   position: relative;
   z-index: 2;
   border-radius: 50%;
