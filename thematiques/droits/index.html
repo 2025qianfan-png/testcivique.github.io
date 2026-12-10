@@ -1110,6 +1110,7 @@
         // 切换语言函数
         function switchLanguage(lang) {
             currentLang = lang;
+            try { localStorage.setItem('siteLang', lang); } catch (e) {}
             
             // 更新语言按钮状态
             document.getElementById('langFr').classList.toggle('active', lang === 'fr');
@@ -1164,7 +1165,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============ 404 逻辑结束 ============
     
     // 设置默认语言
-    switchLanguage('fr');
+    var _savedLang = 'fr'; try { _savedLang = localStorage.getItem('siteLang') || 'fr'; } catch (e) {}
+    switchLanguage(_savedLang);
     
     // 给所有按钮传 token
     const testBtn = document.getElementById('testBtn');

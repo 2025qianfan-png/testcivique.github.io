@@ -318,6 +318,7 @@
     // ============================================================
     function switchLanguage(lang) {
         currentLang = lang;
+        try { localStorage.setItem('siteLang', lang); } catch (e) {}
         const data = dict[lang];
 
         document.querySelectorAll('[id]').forEach(el => {
@@ -368,7 +369,8 @@
     // ============================================================
     document.addEventListener('DOMContentLoaded', function() {
         // 默认法语
-        switchLanguage('fr');
+        var _savedLang = 'fr'; try { _savedLang = localStorage.getItem('siteLang') || 'fr'; } catch (e) {}
+        switchLanguage(_savedLang);
 
         // 获取 token
         const token = getTokenFromURL();
