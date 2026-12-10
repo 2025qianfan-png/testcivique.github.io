@@ -483,6 +483,9 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 }
 
 .vp-bigplay svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.vp-bigplay .ico-pause { display: none; margin-left: 0; }
+.video-player:not(.is-paused) .vp-bigplay .ico-play { display: none; }
+.video-player:not(.is-paused) .vp-bigplay .ico-pause { display: block; }
 
 .video-player.is-paused .vp-bigplay,
 .video-player:hover .vp-bigplay,

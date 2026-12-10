@@ -405,7 +405,12 @@ function vpTryPlay() {
 function vpSetProgress() {
   if (!vpFill || !vpBackend) return;
   const d = vpBackend.getDuration();
-  vpFill.style.width = d ? (vpBackend.getTime() / d * 100) + '%' : '0%';
+  const r = d ? (vpBackend.getTime() / d) : 0;
+  vpFill.style.width = (r * 100) + '%';
+  if (vpProgress) {
+    vpProgress.setAttribute('aria-valuenow', String(Math.round(r * 100)));
+    vpProgress.setAttribute('aria-valuetext', Math.round(r * 100) + '%');
+  }
 }
 
 // ---------- secours : la video locale videos/promo.mp4 ----------
@@ -434,7 +439,7 @@ function buildMp4Backend() {
     pause: function() { v.pause(); },
     isPlaying: function() { return !v.paused && !v.ended; },
     isMuted: function() { return v.muted; },
-    setMuted: function(m) { v.muted = m; updateVideoUI(); },
+    setMuted: function(m) { v.muted = m; updateVideoUI(); setTimeout(updateVideoUI, 200); },
     getTime: function() { return v.currentTime || 0; },
     getDuration: function() { return v.duration || 0; },
     seek: function(r) { if (v.duration) v.currentTime = r * v.duration; }
@@ -488,7 +493,7 @@ function buildYtBackend() {
     pause: function() { try { player.pauseVideo(); } catch (err) {} },
     isPlaying: function() { try { return player.getPlayerState() === YT.PlayerState.PLAYING; } catch (err) { return false; } },
     isMuted: function() { try { return player.isMuted(); } catch (err) { return true; } },
-    setMuted: function(m) { try { if (m) { player.mute(); } else { player.unMute(); } } catch (err) {} updateVideoUI(); },
+    setMuted: function(m) { try { if (m) { player.mute(); } else { player.unMute(); } } catch (err) {} updateVideoUI(); setTimeout(updateVideoUI, 200); setTimeout(updateVideoUI, 600); },
     getTime: function() { try { return player.getCurrentTime() || 0; } catch (err) { return 0; } },
     getDuration: function() { try { return player.getDuration() || 0; } catch (err) { return 0; } },
     seek: function(r) { try { const d = player.getDuration(); if (d) player.seekTo(r * d, true); } catch (err) {} }
