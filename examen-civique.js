@@ -815,7 +815,7 @@ function initAuthUI() {
             if (studentTypes.includes(user.type) || studentTypes.includes(user.role)) {
                 const dashboardToken = generatePageToken('dashboard', user);
                 menuItems += `
-                    <a href="dashboard-etudiant.html?token=${dashboardToken}&type=${user.type}" 
+                    <a href="/etudiant/dashboard/?token=${dashboardToken}&type=${user.type}" 
                        class="progress-link"
                        style="border-bottom: 1px solid var(--light-gray);">
                         <i class="fas fa-chart-line" style="color: #6c5ce7;"></i> 
@@ -831,20 +831,20 @@ function initAuthUI() {
                 
                 if (userRole === 'admin') {
                     roleMenuHtml = `
-                        <a href="admin.html?token=${userToken}" style="border-bottom: 1px solid var(--light-gray);">    <i class="fas fa-shield-alt"></i> 
+                        <a href="/admin/?token=${userToken}" style="border-bottom: 1px solid var(--light-gray);">    <i class="fas fa-shield-alt"></i> 
                             <span>${t.adminSpace || 'Administration'}</span>
                         </a>
                     `;
                 } else if (userRole === 'teacher') {
                     roleMenuHtml = `
-                        <a href="teacher.html?token=${encodeURIComponent(userToken)}" style="border-bottom: 1px solid var(--light-gray);">
+                        <a href="/enseignant/?token=${encodeURIComponent(userToken)}" style="border-bottom: 1px solid var(--light-gray);">
                             <i class="fas fa-chalkboard-user"></i> 
                             <span>${t.teacherSpace || 'Espace intervenant'}</span>
                         </a>
                     `;
                } else if (userRole === 'stu' || userRole === 'stu_all' || userRole === 'stu_fr') {
                 roleMenuHtml = `
-                    <a href="student.html?token=${encodeURIComponent(userToken)}" style="border-bottom: 1px solid var(--light-gray);">
+                    <a href="/etudiant/?token=${encodeURIComponent(userToken)}" style="border-bottom: 1px solid var(--light-gray);">
                         <i class="fas fa-user-graduate"></i> 
                         <span>${t.studentSpace || 'Espace étudiant'}</span>
                     </a>

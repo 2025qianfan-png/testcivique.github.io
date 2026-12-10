@@ -38,11 +38,11 @@ function parseToken(t) {
 }
 function verifyUser() {
     const t = getToken();
-    if (!t) { showToast('Veuillez vous connecter', 'warning'); setTimeout(() => location.href = 'francais.html', 1500); return null; }
+    if (!t) { showToast('Veuillez vous connecter', 'warning'); setTimeout(() => location.href = '/francais/', 1500); return null; }
     const u = parseToken(t);
-    if (!u) { showToast('Session invalide', 'error'); setTimeout(() => location.href = 'francais.html', 1500); return null; }
+    if (!u) { showToast('Session invalide', 'error'); setTimeout(() => location.href = '/francais/', 1500); return null; }
     if (u.expiry && new Date(u.expiry) < new Date()) {
-        showToast('Session expirée', 'error'); setTimeout(() => location.href = 'francais.html', 1500); return null;
+        showToast('Session expirée', 'error'); setTimeout(() => location.href = '/francais/', 1500); return null;
     }
     return u;
 }

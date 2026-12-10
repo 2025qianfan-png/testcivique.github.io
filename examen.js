@@ -46,10 +46,10 @@ function verifyUser() {
     return u;
   } catch (e) {
     document.querySelector('main').style.display = 'none';
-    toast('Veuillez vous connecter d\'abord', 'warning'); setTimeout(() => location.replace('francais.html'), 1500); return null;
+    toast('Veuillez vous connecter d\'abord', 'warning'); setTimeout(() => location.replace('/francais/'), 1500); return null;
   }
 }
-function leave() { if (!S.running || confirm('Quitter l\'examen ? Votre progression sera perdue.')) { S.running = false; stopAllAudio(); location.href = 'francais.html'; } }
+function leave() { if (!S.running || confirm('Quitter l\'examen ? Votre progression sera perdue.')) { S.running = false; stopAllAudio(); location.href = '/francais/'; } }
 window.addEventListener('beforeunload', e => { if (S.running) { e.preventDefault(); e.returnValue = ''; } });
 function show(id) { ['sIntro', 'sQuiz', 'sWriting', 'sOral', 'sEval', 'sResult'].forEach(s => $(s).style.display = s === id ? 'block' : 'none'); scrollTo(0, 0); }
 function stopAllAudio() { stopTTS(); if (S.au) S.au.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
@@ -682,7 +682,7 @@ function result(sec, score) {
   <div class="ex-card"><h2>🔍 Détails</h2>${ex}
     ${R.writing && R.writing.feedback ? `<details><summary>Expression écrite — texte et correction</summary><div class="ex-box">${esc(S.writing.text)}</div><div class="ex-box">${esc(R.writing.feedback)}</div></details>` : ''}
     ${S.oral ? S.oral.tasks.map((T, i) => `<details><summary>Expression orale — tâche ${i + 1} : ${esc(T.topic.title_fr)}${T.skipped ? ' (non passée)' : T.res && T.res.score != null ? ` · ${T.res.score}/20` : ''}</summary>${T.skipped ? '' : `<div class="ex-box">${esc(T.chat.map(m => (m.role === 'user' ? 'Vous : ' : 'Examinateur : ') + m.text).join('\n'))}</div><div class="ex-box">${esc(T.res ? T.res.feedback : 'Évaluation indisponible')}</div>`}</details>`).join('') : ''}
-    <div class="ex-actions"><button class="ex-btn" onclick="location.reload()"><i class="fas fa-redo"></i> Nouvel examen</button><button class="ex-btn sec" onclick="location.href='francais.html'">Retour</button></div></div>`;
+    <div class="ex-actions"><button class="ex-btn" onclick="location.reload()"><i class="fas fa-redo"></i> Nouvel examen</button><button class="ex-btn sec" onclick="location.href='/francais/'">Retour</button></div></div>`;
   show('sResult');
   const pack = k => R[k] && { c: R[k].c, n: R[k].n, by: R[k].by };
   sb().from('fle_mock_exams').insert([{ user_id: String(S.user.userId || S.user.id || 'unknown'), user_name: S.user.name || 'Élève', global_level: global, score, duration_seconds: Math.round((Date.now() - S.t0) / 1000),

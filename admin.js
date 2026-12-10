@@ -1020,7 +1020,7 @@ function loadEmailJS() {
 }
 
 // ---- Signature du contrat en ligne ----
-const SIGN_PAGE_URL = 'https://www.assmv.fr/sign-contract.html';
+const SIGN_PAGE_URL = 'https://www.assmv.fr/sign-contract/';
 
 function generateSignToken() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1064,7 +1064,7 @@ async function sendActivationEmail(userEmail, userName, userType, userRole, user
         user_type: typeLabels[userType] || userType || '—',
         user_role: roleLabels[userRole] || userRole || '—',
         user_password: userPassword || '—',
-        login_url: 'https://www.assmv.fr/examen-civique.html',
+        login_url: 'https://www.assmv.fr/examen-civique/',
         contract_url: contractUrl || '',
         sign_url: signUrl || '',
         contract_sign_block: buildSignBlockHtml(signUrl),
@@ -1401,7 +1401,7 @@ async function init() {
     const tokenData = parseToken();
     if (!tokenData || !validateToken(tokenData)) {
         showToast(t('msg.accessDenied'), 'error');
-        setTimeout(() => window.location.href = 'index.html', 2000);
+        setTimeout(() => window.location.href = '/', 2000);
         return;
     }
 
@@ -1480,17 +1480,17 @@ function applyMode() {
     const headerTitle = document.getElementById('headerTitle');
 
     if (currentMode === 'francais') {
-        if (backLink) backLink.href = 'francais.html';
+        if (backLink) backLink.href = '/francais/';
         if (backHomeText) { backHomeText.dataset.i18n = 'header.backFr'; backHomeText.textContent = t('header.backFr'); }
         document.body.setAttribute('data-theme', 'francais');
         if (headerTitle) { headerTitle.dataset.i18n = 'header.titleFr'; headerTitle.textContent = t('header.titleFr'); }
     } else if (currentMode === 'civique') {
-        if (backLink) backLink.href = 'examen-civique.html';
+        if (backLink) backLink.href = '/examen-civique/';
         if (backHomeText) { backHomeText.dataset.i18n = 'header.backCiv'; backHomeText.textContent = t('header.backCiv'); }
         document.body.setAttribute('data-theme', 'civique');
         if (headerTitle) { headerTitle.dataset.i18n = 'header.titleCiv'; headerTitle.textContent = t('header.titleCiv'); }
     } else {
-        if (backLink) backLink.href = 'examen-civique.html';
+        if (backLink) backLink.href = '/examen-civique/';
     }
 
     document.querySelectorAll('.admin-tab').forEach(tab => {
@@ -1570,7 +1570,7 @@ function bindGlobalEvents() {
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
         sessionStorage.clear();
-        window.location.href = 'examen-civique.html';
+        window.location.href = '/examen-civique/';
     });
 
     // 用户

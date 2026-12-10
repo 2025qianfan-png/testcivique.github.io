@@ -1,53 +1,50 @@
-const CACHE_NAME = 'civique-exam-v2.89';
+const CACHE_NAME = 'mille-voiles-v3.0';
 const urlsToCache = [
    '/',
    '/404.html',
   '/robots.txt',
-  '/index.html',
-  '/video.html',
-  '/preinscrit.html',
-  '/admin.html',
+  '/video/',
+  '/preinscrit/',
+  '/admin/',
   '/admin.js',
-  '/student.html',
-  '/teacher.html',
-  '/cours.html',
-  '/test-gratuit.html',
+  '/etudiant/',
+  '/enseignant/',
+  '/cours/',
+  '/tests/gratuit/',
   '/manifest.json',
   '/supabase-config.js',
   '/icons/icon-72x72.png',
   '/icons/icon-96x96.png',
-  '/icons/icon-128x128.png',
   '/icons/icon-144x144.png',
   '/icons/icon-152x152.png',
   '/icons/icon-192x192.png',
   '/icons/icon-384x384.png',
   '/icons/icon-512x512.png',
-  '/examen-civique.html',
+  '/examen-civique/',
   '/examen-civique.js',
-  '/francais.html',
+  '/francais/',
   '/francais.js',
-  '/french-admin.html',
-  '/french-student.html',
-  '/french-teacher.html',
-  '/ia.html',
-  '/chinois.html',
-  '/developpement.html',
-  '/grammaire.html',
-  '/lecture.html',
-  '/ecoute.html',
-  '/test-etudiant.html',
-  '/test-annales.html',
-  '/test-rapide-droits.html',
-  '/test-rapide-histoire.html',
-  '/test-rapide-installation.html',
-  '/test-rapide-valeurs.html',
-  '/test-situation.html',
-  '/dashboard-etudiant.html',
-  '/tcf-oral.html',
+  '/admin/francais/',
+  '/etudiant/francais/',
+  '/enseignant/francais/',
+  '/ia/',
+  '/chinois/',
+  '/developpement/',
+  '/francais/grammaire/',
+  '/francais/lecture/',
+  '/francais/ecoute/',
+  '/tests/etudiant/',
+  '/tests/annales/',
+  '/tests/rapide-droits/',
+  '/tests/rapide-histoire/',
+  '/tests/rapide-installation/',
+  '/tests/rapide-valeurs/',
+  '/tests/situation/',
+  '/etudiant/dashboard/',
+  '/francais/tcf-oral/',
   '/tcf-oral.js',
  '/sitemap.xml',
      '/examen.js',
- '/examen .html'
 ];
 
 // 安装 Service Worker
@@ -96,10 +93,10 @@ self.addEventListener('fetch', event => {
   }
   
   // 跳过后台管理相关请求（保持实时性）
-  if (event.request.url.includes('/admin.html') || 
-      event.request.url.includes('/student.html') || 
-      event.request.url.includes('/teacher.html') ||
-      event.request.url.includes('/cours.html')) {
+  if (event.request.url.includes('/admin/') || 
+      event.request.url.includes('/etudiant/') || 
+      event.request.url.includes('/enseignant/') ||
+      event.request.url.includes('/cours/')) {
     // 对于这些页面，优先网络，失败时使用缓存
     event.respondWith(
       fetch(event.request)

@@ -416,8 +416,8 @@ function vpSetProgress() {
 // ---------- secours : la video locale videos/promo.mp4 ----------
 function buildMp4Backend() {
   const v = document.createElement('video');
-  v.src = promoFrame.dataset.mp4 || 'videos/promo.mp4';
-  v.poster = 'images/hero-ghibli.jpg';
+  v.src = promoFrame.dataset.mp4 || '/videos/promo.mp4';
+  v.poster = '/images/hero-ghibli.jpg';
   v.preload = 'metadata';
   v.playsInline = true;
   v.muted = true; // lecture auto silencieuse, le visiteur active le son

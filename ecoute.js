@@ -37,20 +37,20 @@ function verifyUser() {
     const token = getTokenFromURL();
     if (!token) {
         showToast('Veuillez vous connecter d\'abord', 'warning');
-        setTimeout(() => { window.location.href = 'francais.html'; }, 1500);
+        setTimeout(() => { window.location.href = '/francais/'; }, 1500);
         return null;
     }
     const userData = parseToken(token);
     if (!userData) {
         showToast('Session invalide', 'error');
-        setTimeout(() => { window.location.href = 'francais.html'; }, 1500);
+        setTimeout(() => { window.location.href = '/francais/'; }, 1500);
         return null;
     }
     if (userData.expiry) {
         const expiryDate = new Date(userData.expiry);
         if (expiryDate < new Date()) {
             showToast('Votre session a expiré', 'error');
-            setTimeout(() => { window.location.href = 'francais.html'; }, 1500);
+            setTimeout(() => { window.location.href = '/francais/'; }, 1500);
             return null;
         }
     }

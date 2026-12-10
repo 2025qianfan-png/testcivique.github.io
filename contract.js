@@ -38,8 +38,8 @@
         // La date de fin est calculée automatiquement : date de début + durationMonths.
         defaults: { hours: 16, price: 200, durationMonths: 6 },
         // Images placées à côté de admin.html (facultatives : ignorées si absentes). PNG ou JPEG uniquement.
-        logo: 'logo.png',
-        signature: 'signature_organisme.jpeg'
+        logo: '/logo.png',
+        signature: '/signature_organisme.jpeg'
     };
 
     const BLUE = '#0056b3';

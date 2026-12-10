@@ -353,12 +353,12 @@ function updateUIForUser() {
         const t = dict[currentLang];
 
         if (user.role === 'admin') {
-            roleMenu.innerHTML = `<a href="admin.html?token=${encodeURIComponent(token)}&from=francais"><i class="fas fa-cog"></i> ${t.roleAdmin || 'Administration'}</a>`;
+            roleMenu.innerHTML = `<a href="/admin/?token=${encodeURIComponent(token)}&from=francais"><i class="fas fa-cog"></i> ${t.roleAdmin || 'Administration'}</a>`;
         } else if (user.role === 'teacher') {
-            roleMenu.innerHTML = `<a href="teacher.html?token=${encodeURIComponent(token)}"><i class="fas fa-chalkboard-user"></i> ${t.roleTeacher || 'Espace intervenant'}</a>`;
+            roleMenu.innerHTML = `<a href="/enseignant/?token=${encodeURIComponent(token)}"><i class="fas fa-chalkboard-user"></i> ${t.roleTeacher || 'Espace intervenant'}</a>`;
         } else if (user.role === 'stu' || user.role === 'stu_fr' || user.role === 'stu_all') {
-            roleMenu.innerHTML = `<a href="student.html?token=${encodeURIComponent(token)}"><i class="fas fa-user-graduate"></i> ${t.roleStudent || 'Espace étudiant'}</a>` +
-                `<a href="examen.html?token=${encodeURIComponent(token)}"><i class="fas fa-flag-checkered"></i> ${t.roleExam || 'Examen blanc'}</a>`;
+            roleMenu.innerHTML = `<a href="/etudiant/?token=${encodeURIComponent(token)}"><i class="fas fa-user-graduate"></i> ${t.roleStudent || 'Espace étudiant'}</a>` +
+                `<a href="/francais/examen/?token=${encodeURIComponent(token)}"><i class="fas fa-flag-checkered"></i> ${t.roleExam || 'Examen blanc'}</a>`;
         } else {
             roleMenu.innerHTML = `<a href="#" onclick="showToast('${t.roleMemberLocked || 'Accès réservé aux membres'}', 'warning')"><i class="fas fa-info-circle"></i> ${t.roleMember || 'Devenir membre'}</a>`;
         }
@@ -568,10 +568,10 @@ function renderCourses() {
     if (!container) return;
 
     const courseItems = [
-        { icon: 'fa-seedling', art: 'images/fr/course-a1.jpg', title: dict[currentLang].course1Title, level: 'A1 · A2', desc: dict[currentLang].course1Desc, duration: dict[currentLang].course1Duration, group: dict[currentLang].course1Group },
-        { icon: 'fa-rocket', art: 'images/fr/course-b1.jpg', title: dict[currentLang].course2Title, level: 'B1 · B2', desc: dict[currentLang].course2Desc, duration: dict[currentLang].course2Duration, group: dict[currentLang].course2Group },
-        { icon: 'fa-crown', art: 'images/fr/course-c1.jpg', title: dict[currentLang].course3Title, level: 'C1 · C2', desc: dict[currentLang].course3Desc, duration: dict[currentLang].course3Duration, group: dict[currentLang].course3Group },
-        { icon: 'fa-handshake', art: 'images/fr/course-pro.jpg', title: dict[currentLang].course4Title, level: 'B2 · C1', desc: dict[currentLang].course4Desc, duration: dict[currentLang].course4Duration, group: dict[currentLang].course4Group }
+        { icon: 'fa-seedling', art: '/images/fr/course-a1.jpg', title: dict[currentLang].course1Title, level: 'A1 · A2', desc: dict[currentLang].course1Desc, duration: dict[currentLang].course1Duration, group: dict[currentLang].course1Group },
+        { icon: 'fa-rocket', art: '/images/fr/course-b1.jpg', title: dict[currentLang].course2Title, level: 'B1 · B2', desc: dict[currentLang].course2Desc, duration: dict[currentLang].course2Duration, group: dict[currentLang].course2Group },
+        { icon: 'fa-crown', art: '/images/fr/course-c1.jpg', title: dict[currentLang].course3Title, level: 'C1 · C2', desc: dict[currentLang].course3Desc, duration: dict[currentLang].course3Duration, group: dict[currentLang].course3Group },
+        { icon: 'fa-handshake', art: '/images/fr/course-pro.jpg', title: dict[currentLang].course4Title, level: 'B2 · C1', desc: dict[currentLang].course4Desc, duration: dict[currentLang].course4Duration, group: dict[currentLang].course4Group }
     ];
 
     container.innerHTML = courseItems.map((item, index) => `
@@ -659,19 +659,19 @@ function handleResourceClick(event, type) {
     const token = btoa(encodeURIComponent(JSON.stringify(tokenData)));
 
     if (type === 'writing') {
-        window.location.href = `ecriture.html?token=${encodeURIComponent(token)}`;
+        window.location.href = `/francais/ecriture/?token=${encodeURIComponent(token)}`;
     } else if (type === 'grammar') {
-        window.location.href = `grammaire.html?token=${encodeURIComponent(token)}`;
+        window.location.href = `/francais/grammaire/?token=${encodeURIComponent(token)}`;
     } else if (type === 'reading') {
-        window.location.href = `lecture.html?token=${encodeURIComponent(token)}`;
+        window.location.href = `/francais/lecture/?token=${encodeURIComponent(token)}`;
     } else if (type === 'listening') {
-        window.location.href = `ecoute.html?token=${encodeURIComponent(token)}`;
+        window.location.href = `/francais/ecoute/?token=${encodeURIComponent(token)}`;
     }else if (type === 'speaking') {
-    window.location.href = `tcf-oral.html?token=${encodeURIComponent(token)}`;
+    window.location.href = `/francais/tcf-oral/?token=${encodeURIComponent(token)}`;
     } else if (type === 'mock') {
-        window.location.href = `examen.html?token=${encodeURIComponent(token)}`;
+        window.location.href = `/francais/examen/?token=${encodeURIComponent(token)}`;
     } else {
-        window.location.href = `developpement.html?token=${encodeURIComponent(token)}&type=${type}`;
+        window.location.href = `/developpement/?token=${encodeURIComponent(token)}&type=${type}`;
     }
 }
 

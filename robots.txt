@@ -2,9 +2,9 @@ User-agent: *
 Allow: /
 
 # Pages privées / d'administration : ne pas indexer
-Disallow: /admin.html
-Disallow: /teacher.html
-Disallow: /student.html
-Disallow: /dashboard-etudiant.html
+Disallow: /admin/
+Disallow: /enseignant/
+Disallow: /etudiant/
+Disallow: /etudiant/dashboard/
 
 Sitemap: https://www.assmv.fr/sitemap.xml
