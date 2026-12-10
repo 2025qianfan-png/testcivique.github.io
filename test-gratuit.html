@@ -1236,66 +1236,13 @@ h1, h2, h3, h4 {
   overflow-y: auto;
   flex: 1;
 }
-
-/* ================= MIYAZAKI (page test gratuit) ================= */
-/* REGLE : une page de test doit etre LISIBLE et COMPACTE.
-   - Pas de police manuscrite (Zhi Mang Xing) sur les textes fonctionnels :
-     titres, compteur, score = Montserrat / Open Sans, comme a l'origine.
-   - Pas de medaillon dans la carte de question : une question (texte +
-     4 options + boutons) doit tenir sur un ecran, sans defiler.
-   - Texte des questions en gris fonce (#1a2a3a), pas en bleu : le bandeau
-     du haut est deja bleu, le contenu doit contraster et rester lisible. */
-.page-test .disclaimer-banner img { width: 100%; height: 100px; object-fit: cover; display: block; border-radius: 18px; }
-.page-test .results-banner img { width: 100%; height: 120px; object-fit: cover; display: block; border-radius: 24px; margin-bottom: 20px; }
-
-/* boutons peints (bleu ciel d'origine) */
-.page-test .btn-primary { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); box-shadow: 0 10px 24px rgba(0, 102, 204, 0.35); }
-.page-test .btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--primary-blue); }
-.page-test .btn-success { background: url('images/ui/btn-green.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
-.page-test .nav-btn { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; }
-.page-test .btn-disclaimer { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; }
-
-/* carte de question : papier chaud, COMPACTE */
-.page-test .question-card { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.2); border-radius: 28px 22px 26px 20px; box-shadow: 0 14px 30px rgba(0, 64, 128, 0.12); padding: 22px 24px; }
-.page-test .question-text { font-size: 1.15rem; margin-bottom: 16px; color: #1a2a3a; font-weight: 600; }
-.page-test .options-container { gap: 10px; margin-bottom: 20px; }
-.page-test .question-counter { padding: 14px 18px; margin-bottom: 16px; }
-.page-test .question-counter h3 { font-family: 'Montserrat', sans-serif; font-size: 1.25rem; font-weight: 700; color: #1a2a3a; }
-.page-test .option { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.18); border-radius: 18px; padding: 12px 16px; }
-.page-test .option:hover { border-color: var(--primary-light-blue); background: #f0f7ff; }
-.page-test .option.selected { border-color: var(--green); background: #eafaf1; }
-
-/* modale disclaimer personnalisee */
-.page-test .disclaimer-content { background: #fffdf6 linear-gradient(180deg, rgba(0, 102, 204, 0.05), rgba(255, 255, 255, 0)); border-radius: 28px 22px 26px 20px; border: 2px solid rgba(0, 102, 204, 0.25); box-shadow: 0 24px 60px rgba(0, 64, 128, 0.28); overflow-y: auto; position: relative; }
-.page-test .disclaimer-header h2 { font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary-blue); }
-
-/* en-tete du test + resultats */
-.page-test .test-header { background: linear-gradient(135deg, #004080, #0066cc); border-radius: 0 0 28px 28px; padding: 22px 0; margin-top: 24px; }
-.page-test .test-header h1 { font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 700; }
-.page-test .score-display { font-family: 'Montserrat', sans-serif; font-size: 2.6rem; font-weight: 800; color: var(--primary-blue); }
-.page-test .results-container { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.2); border-radius: 28px 22px 26px 20px; box-shadow: 0 14px 30px rgba(0, 64, 128, 0.12); padding: 0 0 30px; }
-.page-test .test-footer { background: linear-gradient(180deg, #0a2a5c, #0a1628); color: #c8d6e5; }
-
-@media (max-width: 768px) {
-  .page-test .question-card { padding: 18px; }
-  .page-test .question-text { font-size: 1.05rem; }
-  .page-test .option { padding: 10px 14px; }
-  .page-test .question-counter { padding: 12px 14px; }
-  .page-test .question-counter h3 { font-size: 1.1rem; }
-  .page-test .test-header { padding: 16px 0; }
-  .page-test .test-header h1 { font-size: 1.35rem; }
-  .page-test .disclaimer-banner img { height: 80px; }
-  .page-test .results-banner img { height: 100px; }
-}
-
 </style>
 </head>
-<body class="page-test">
+<body>
 
 <!-- Disclaimer Modal -->
 <div id="disclaimerModal" class="disclaimer-overlay">
   <div class="disclaimer-content">
-    <div class="disclaimer-banner"><img src="images/test/hero.jpg" alt="Test de positionnement"></div>
     <div class="disclaimer-header">
       <h2>Test de positionnement pour la formation à l’examen civique </h2>
       <p class="disclaimer-subtitle">公民考试培训入学水平测试</p>
@@ -1534,7 +1481,6 @@ h1, h2, h3, h4 {
   <!-- Results Container -->
   <div id="resultsContainer" class="results-container">
     <div class="results-content">
-      <div class="results-banner"><img src="images/test/results.jpg" alt="Résultats"></div>
       <div class="results-header">
         <div class="score-display" id="scoreDisplay">0/20</div>
         <div class="score-text" id="scoreText">Chargement de votre résultat...</div>
