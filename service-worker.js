@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mille-voiles-v3.0';
+const CACHE_NAME = 'mille-voiles-v3.1';
 const urlsToCache = [
    '/',
    '/404.html',
