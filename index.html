@@ -7,7 +7,7 @@
   <link rel="icon" href="icons/icon-192x192.png" type="image/png">
   <link rel="stylesheet" href="index_style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;600;700&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -22,7 +22,7 @@
   <div class="container">
     <div class="header-inner">
       <div class="header-logo">
-        <img src="icons/logo.png" alt="Mille Voiles" class="header-logo-img" onerror="this.style.display='none'">
+        <img src="images/logo.png" alt="Mille Voiles" class="header-logo-img" onerror="this.style.display='none'">
       </div>
       <div class="header-title">
         <h1><span id="titleMain">Association Mille Voiles</span></h1>
@@ -51,9 +51,14 @@
 
 <!-- HERO -->
 <section class="hero" id="accueil">
+  <div class="hero-cloud c1" aria-hidden="true"></div>
+  <div class="hero-cloud c2" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="container">
     <div class="hero-grid">
       <div class="hero-text">
+        <div class="hero-logo-badge"><img src="images/logo.png" alt="Mille Voiles"></div>
         <span class="hero-tag" id="heroTag">🇫🇷 Association loi 1901 · Paris</span>
         <h2 id="heroTitle">Préparez votre avenir en France.<br><span class="highlight">Comprendre. Se préparer. Avancer.</span></h2>
         <p id="heroDesc">Examen civique · Français · Compétences numériques · Chinois. Des formations pratiques en petits groupes, adaptées aux besoins des publics francophones, sinophones et interculturels.</p>
@@ -62,17 +67,9 @@
           <a href="#contact" class="btn-secondary"><i class="fas fa-envelope"></i> <span id="heroBtn2">Nous contacter</span></a>
         </div>
       </div>
-      <div class="hero-image">
-        <div class="hero-image-wrapper">
-          <img src="icons/logo.png" alt="Mille Voiles" class="hero-logo-img" onerror="this.style.display='none'">
-          <div class="floating-badge">
-            <i class="fas fa-award"></i>
-            <span id="heroBadge">Depuis 2025</span>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
+  <div class="hero-wave" aria-hidden="true"></div>
 </section>
 
 <!-- VIDEO PROMO -->
@@ -87,9 +84,8 @@
     <!-- Le "slot" garde la place dans la page quand la vidéo passe en fenêtre flottante -->
     <div class="video-slot" id="vpSlot">
       <div class="video-player is-paused is-muted" id="vpPlayer">
-        <video id="promoVideo" muted playsinline autoplay preload="auto" poster="icons/logo.png">
-          <source src="videos/promo.mp4" type="video/mp4">
-        </video>
+        <!-- YouTube d'abord ; si YouTube ne marche pas, videos/promo.mp4 prend le relais -->
+        <div class="vp-frame"><div id="promoVideo" data-youtube-id="SD0Wb4K7PQU" data-mp4="videos/promo.mp4"></div></div>
 
         <!-- Clic n'importe où sur la vidéo = lecture / pause -->
         <button type="button" class="vp-surface" id="vpSurface" aria-label="Lecture">
@@ -163,6 +159,7 @@
 
 <!-- PILIERS -->
 <section id="piliers">
+  <div class="cloud-divider" aria-hidden="true"></div>
   <div class="container">
     <div class="section-label">
       <span class="label-tag" id="pilierTag">NOS FORMATIONS</span>
@@ -172,6 +169,7 @@
 
     <div class="cards-grid cards-grid-4">
       <div class="card-pilier blue-card">
+        <div class="card-art"><img src="images/course-civic.jpg" alt="Examen civique"></div>
         <div class="card-icon blue"><i class="fas fa-landmark"></i></div>
         <h3 id="card1Title">Examen civique</h3>
         <p id="card1Desc">Préparation complète au nouvel examen obligatoire (2026) : QCM, mises en situation, cours thématiques.</p>
@@ -181,6 +179,7 @@
       </div>
 
       <div class="card-pilier orange-card">
+        <div class="card-art"><img src="images/course-francais.jpg" alt="Français · FLE"></div>
         <div class="card-icon orange"><i class="fas fa-language"></i></div>
         <h3 id="card2Title">Français · FLE</h3>
         <p id="card2Desc">Cours de français intensifs, ateliers de conversation, préparation DELF/DALF et français sur objectifs spécifiques.</p>
@@ -190,6 +189,7 @@
       </div>
 
       <div class="card-pilier green-card">
+        <div class="card-art"><img src="images/course-ia.jpg" alt="IA & Computer Science"></div>
         <div class="card-icon green"><i class="fas fa-robot"></i></div>
         <h3 id="card3Title">IA & Computer Science</h3>
         <p id="card3Desc">Ateliers programmation, initiation à l'intelligence artificielle, data science et outils numériques pour tous.</p>
@@ -199,6 +199,7 @@
       </div>
 
       <div class="card-pilier red-card">
+        <div class="card-art"><img src="images/course-chinois.jpg" alt="中文培训 · Chinois"></div>
         <div class="card-icon red"><i class="fas fa-globe-asia"></i></div>
         <h3 id="card4Title">中文培训 · Chinois</h3>
         <p id="card4Desc">Cours de chinois mandarin pour tous niveaux : initiation, conversation, préparation aux examens HSK et chinois des affaires.</p>
@@ -212,6 +213,7 @@
 
 <!-- ABOUT -->
 <section id="presentation">
+  <div class="cloud-divider" aria-hidden="true"></div>
   <div class="container">
     <div class="section-label">
       <span class="label-tag" id="aboutTag">À PROPOS</span>
@@ -306,7 +308,18 @@
   </div>
 </section>
 
+<!-- BANDEAU RÊVE · SLOGAN -->
+<section class="dream-band" id="slogan">
+  <div class="dream-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="dream-sparkles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="container">
+    <p class="dream-slogan">理解、准备、前行、团结<br><span>为你的法国未来做好准备</span></p>
+    <p class="dream-slogan-fr">Compréhension, préparation, aller de l'avant, pour la solidarité.<br>Préparez votre avenir en France.</p>
+  </div>
+</section>
+
 <!-- FOOTER -->
+<div class="footer-wave" aria-hidden="true"></div>
 <footer class="main-footer" id="contact">
   <div class="container">
     <div class="footer-grid">

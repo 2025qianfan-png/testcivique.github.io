@@ -22,13 +22,10 @@ const dict = {
     videoTag: "VIDÉO",
     videoTitle: "Découvrez Mille Voiles en vidéo",
     videoSub: "Une minute pour comprendre qui nous sommes et comment nous vous accompagnons",
-    vidLblPlay: "Lecture",
-    vidLblPause: "Pause",
-    vidLblMute: "Couper le son",
-    vidLblUnmute: "Activer le son",
-    vidLblClose: "Fermer la vidéo",
-    vidLblBack: "Revenir à la vidéo",
-    vidLblSeek: "Progression de la vidéo",
+    videoPlay: "Lecture",
+    videoPause: "Pause",
+    videoMute: "Couper le son",
+    videoUnmute: "Activer le son",
 
     whyTag: "POURQUOI NOUS",
     whyTitle: "Pourquoi Mille Voiles ?",
@@ -128,13 +125,10 @@ const dict = {
     videoTag: "宣传视频",
     videoTitle: "用视频认识千帆协会",
     videoSub: "一分钟了解我们是谁，以及我们如何帮助你",
-    vidLblPlay: "播放",
-    vidLblPause: "暂停",
-    vidLblMute: "静音",
-    vidLblUnmute: "开启声音",
-    vidLblClose: "关闭视频",
-    vidLblBack: "回到视频位置",
-    vidLblSeek: "视频进度",
+    videoPlay: "播放",
+    videoPause: "暂停",
+    videoMute: "静音",
+    videoUnmute: "开启声音",
 
     whyTag: "为什么选择我们",
     whyTitle: "为什么选择千帆协会？",
@@ -317,138 +311,228 @@ window.addEventListener('scroll', () => {
 });
 
 // ============================================
-// PROMO VIDEO : autoplay, clic = pause, fenêtre flottante
+// PROMO VIDEO : YouTube d'abord, videos/promo.mp4 en secours
 // ============================================
-const promoVideo = document.getElementById('promoVideo');
-const vpSlot     = document.getElementById('vpSlot');
-const vpPlayer   = document.getElementById('vpPlayer');
-const vpSurface  = document.getElementById('vpSurface');
-const vpPlay     = document.getElementById('vpPlay');
-const vpMute     = document.getElementById('vpMute');
-const vpClose    = document.getElementById('vpClose');
-const vpBack     = document.getElementById('vpBack');
+const vpSlot = document.getElementById('vpSlot');
+const vpPlayer = document.getElementById('vpPlayer');
+const vpSurface = document.getElementById('vpSurface');
+const vpPlayBtn = document.getElementById('vpPlay');
+const vpMuteBtn = document.getElementById('vpMute');
 const vpProgress = document.getElementById('vpProgress');
-const vpFill     = document.getElementById('vpFill');
+const vpFill = document.getElementById('vpFill');
+const vpBackBtn = document.getElementById('vpBack');
+const vpCloseBtn = document.getElementById('vpClose');
+const promoFrame = document.getElementById('promoVideo');
 
-let userPaused = false;  // le visiteur a lui-même mis en pause
-let dismissed  = false;  // le visiteur a fermé la fenêtre flottante
-
-function setLabel(el, text) {
-  el.setAttribute('aria-label', text);
-  el.setAttribute('title', text);
-}
+let vpBackend = null; // { kind:'yt'|'mp4', play, pause, isPlaying, isMuted, setMuted, getTime, getDuration, seek }
+let userPaused = false; // true si le visiteur a mis la video en pause lui-meme
 
 function updateVideoUI() {
-  if (!promoVideo) return;
+  if (!vpPlayer || !vpBackend) return;
   const t = dict[currentLang];
-  const playing = !promoVideo.paused && !promoVideo.ended;
+  const playing = vpBackend.isPlaying();
 
   vpPlayer.classList.toggle('is-paused', !playing);
-  vpPlayer.classList.toggle('is-muted', promoVideo.muted);
-
-  const playLabel = playing ? t.vidLblPause : t.vidLblPlay;
-  setLabel(vpSurface, playLabel);
-  setLabel(vpPlay, playLabel);
-  setLabel(vpMute, promoVideo.muted ? t.vidLblUnmute : t.vidLblMute);
-  setLabel(vpClose, t.vidLblClose);
-  setLabel(vpBack, t.vidLblBack);
-  vpProgress.setAttribute('aria-label', t.vidLblSeek);
+  vpPlayer.classList.toggle('is-muted', vpBackend.isMuted());
+  if (vpPlayBtn) vpPlayBtn.setAttribute('aria-label', playing ? t.videoPause : t.videoPlay);
+  if (vpMuteBtn) vpMuteBtn.setAttribute('aria-label', vpBackend.isMuted() ? t.videoUnmute : t.videoMute);
+  if (vpSurface) vpSurface.setAttribute('aria-label', playing ? t.videoPause : t.videoPlay);
 }
 
-function tryPlay() {
-  const p = promoVideo.play();
-  if (p && typeof p.catch === 'function') p.catch(updateVideoUI); // autoplay bloqué : le bouton lecture reste affiché
-}
-
-function togglePlay() {
-  if (promoVideo.paused || promoVideo.ended) {
-    userPaused = false;
-    if (promoVideo.ended) promoVideo.currentTime = 0;
-    tryPlay();
-  } else {
+function vpTogglePlay() {
+  if (!vpBackend) return;
+  if (vpBackend.isPlaying()) {
     userPaused = true;
-    promoVideo.pause();
+    vpBackend.pause();
+  } else {
+    userPaused = false;
+    if (vpBackend.kind === 'mp4' && vpBackend.el.ended) vpBackend.el.currentTime = 0;
+    vpBackend.play();
   }
+  updateVideoUI();
 }
 
-if (promoVideo) {
-  // Fichier vidéo introuvable : on masque la section proprement
-  const source = promoVideo.querySelector('source');
-  if (source) {
-    source.addEventListener('error', () => {
-      const section = promoVideo.closest('.video-section');
-      if (section) section.style.display = 'none';
+function vpTryPlay() {
+  if (!vpBackend || userPaused) return;
+  vpBackend.play();
+}
+
+function vpSetProgress() {
+  if (!vpFill || !vpBackend) return;
+  const d = vpBackend.getDuration();
+  vpFill.style.width = d ? (vpBackend.getTime() / d * 100) + '%' : '0%';
+}
+
+// ---------- secours : la video locale videos/promo.mp4 ----------
+function buildMp4Backend() {
+  const v = document.createElement('video');
+  v.src = promoFrame.dataset.mp4 || 'videos/promo.mp4';
+  v.poster = 'images/hero-ghibli.jpg';
+  v.preload = 'metadata';
+  v.playsInline = true;
+  v.muted = true; // lecture auto silencieuse, le visiteur active le son
+  promoFrame.appendChild(v);
+
+  // si le fichier video est introuvable, on masque proprement la section
+  v.addEventListener('error', function() {
+    const section = vpPlayer.closest('.video-section');
+    if (section) section.style.display = 'none';
+  });
+  v.addEventListener('timeupdate', vpSetProgress);
+  ['play', 'pause', 'ended', 'volumechange'].forEach(function(ev) {
+    v.addEventListener(ev, updateVideoUI);
+  });
+
+  vpBackend = {
+    kind: 'mp4', el: v,
+    play: function() { const pr = v.play(); if (pr && typeof pr.catch === 'function') pr.catch(function() {}); },
+    pause: function() { v.pause(); },
+    isPlaying: function() { return !v.paused && !v.ended; },
+    isMuted: function() { return v.muted; },
+    setMuted: function(m) { v.muted = m; updateVideoUI(); },
+    getTime: function() { return v.currentTime || 0; },
+    getDuration: function() { return v.duration || 0; },
+    seek: function(r) { if (v.duration) v.currentTime = r * v.duration; }
+  };
+  updateVideoUI();
+  if (!userPaused) vpBackend.play();
+}
+
+// ---------- d'abord : YouTube ----------
+function buildYtBackend() {
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:absolute;inset:0;';
+  promoFrame.appendChild(holder);
+
+  let ready = false;
+  let failed = false;
+  const readyTimer = setTimeout(function() {
+    if (!ready && !failed) { failed = true; switchToMp4(); }
+  }, 9000);
+
+  let player;
+  try {
+    player = new YT.Player(holder, {
+      videoId: promoFrame.dataset.youtubeId || 'SD0Wb4K7PQU',
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3 },
+      events: {
+        onReady: function(e) {
+          ready = true;
+          clearTimeout(readyTimer);
+          try { e.target.mute(); } catch (err) {}
+          updateVideoUI();
+          if (!userPaused) vpBackend.play();
+        },
+        onStateChange: function() { updateVideoUI(); },
+        // video introuvable, integration non autorisee... : on bascule sur le mp4
+        onError: function() {
+          if (!failed) { failed = true; clearTimeout(readyTimer); switchToMp4(); }
+        }
+      }
     });
+  } catch (err) {
+    clearTimeout(readyTimer);
+    switchToMp4();
+    return;
   }
 
-  vpSurface.addEventListener('click', togglePlay);
-  vpPlay.addEventListener('click', togglePlay);
+  vpBackend = {
+    kind: 'yt', player: player,
+    play: function() { try { player.playVideo(); } catch (err) {} },
+    pause: function() { try { player.pauseVideo(); } catch (err) {} },
+    isPlaying: function() { try { return player.getPlayerState() === YT.PlayerState.PLAYING; } catch (err) { return false; } },
+    isMuted: function() { try { return player.isMuted(); } catch (err) { return true; } },
+    setMuted: function(m) { try { if (m) { player.mute(); } else { player.unMute(); } } catch (err) {} updateVideoUI(); },
+    getTime: function() { try { return player.getCurrentTime() || 0; } catch (err) { return 0; } },
+    getDuration: function() { try { return player.getDuration() || 0; } catch (err) { return 0; } },
+    seek: function(r) { try { const d = player.getDuration(); if (d) player.seekTo(r * d, true); } catch (err) {} }
+  };
+  // YouTube n'a pas d'evenement timeupdate : on interroge la position
+  setInterval(function() {
+    if (vpBackend && vpBackend.kind === 'yt') vpSetProgress();
+  }, 300);
+  updateVideoUI();
+}
 
-  vpMute.addEventListener('click', () => {
-    promoVideo.muted = !promoVideo.muted;
-    if (!promoVideo.muted && promoVideo.volume === 0) promoVideo.volume = 1;
+function switchToMp4() {
+  if (vpBackend && vpBackend.kind === 'yt') {
+    try { vpBackend.player.destroy(); } catch (err) {}
+  }
+  promoFrame.innerHTML = '';
+  vpBackend = null;
+  buildMp4Backend();
+}
+
+if (promoFrame && vpPlayer) {
+  if (vpSurface) vpSurface.addEventListener('click', vpTogglePlay);
+  if (vpPlayBtn) vpPlayBtn.addEventListener('click', function(e) { e.stopPropagation(); vpTogglePlay(); });
+  if (vpMuteBtn) vpMuteBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (vpBackend) vpBackend.setMuted(!vpBackend.isMuted());
+  });
+
+  // clic sur la barre = aller a ce moment de la video
+  if (vpProgress) vpProgress.addEventListener('click', function(e) {
+    if (!vpBackend) return;
+    const r = vpProgress.getBoundingClientRect();
+    vpBackend.seek((e.clientX - r.left) / r.width);
+  });
+
+  // retour a la video / fermer la fenetre flottante
+  if (vpBackBtn) vpBackBtn.addEventListener('click', function() {
+    vpPlayer.classList.remove('is-floating');
+    if (vpSlot) vpSlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  if (vpCloseBtn) vpCloseBtn.addEventListener('click', function() {
+    userPaused = true;
+    if (vpBackend) vpBackend.pause();
+    vpPlayer.classList.remove('is-floating');
     updateVideoUI();
   });
 
-  // Barre de progression : clic ou flèches gauche/droite pour avancer
-  function seekFromEvent(e) {
-    if (!promoVideo.duration) return;
-    const rect = vpProgress.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    promoVideo.currentTime = ratio * promoVideo.duration;
-  }
-  vpProgress.addEventListener('click', seekFromEvent);
-  vpProgress.addEventListener('keydown', e => {
-    if (!promoVideo.duration) return;
-    if (e.key === 'ArrowRight') promoVideo.currentTime = Math.min(promoVideo.duration, promoVideo.currentTime + 5);
-    if (e.key === 'ArrowLeft')  promoVideo.currentTime = Math.max(0, promoVideo.currentTime - 5);
-  });
-
-  promoVideo.addEventListener('timeupdate', () => {
-    if (promoVideo.duration) {
-      vpFill.style.width = (promoVideo.currentTime / promoVideo.duration * 100) + '%';
-    }
-  });
-
-  ['play', 'pause', 'ended', 'volumechange'].forEach(ev =>
-    promoVideo.addEventListener(ev, updateVideoUI)
-  );
-
-  // ----- Fenêtre flottante -----
-  function setFloating(on) {
-    vpPlayer.classList.toggle('is-floating', on);
+  // la video devient flottante quand on descend dans la page, revient a sa place au retour
+  if ('IntersectionObserver' in window && vpSlot) {
+    new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!vpBackend) return;
+        if (entry.isIntersecting) {
+          vpPlayer.classList.remove('is-floating');
+          vpTryPlay();
+        } else if (vpBackend.isPlaying()) {
+          vpPlayer.classList.add('is-floating');
+        } else {
+          vpPlayer.classList.remove('is-floating');
+        }
+      });
+    }, { threshold: 0.25 }).observe(vpSlot);
   }
 
-  vpClose.addEventListener('click', () => {
-    dismissed = true;
-    userPaused = true;
-    promoVideo.pause();
-    setFloating(false);
-  });
-
-  vpBack.addEventListener('click', () => {
-    const navOffset = (document.querySelector('.main-nav')?.offsetHeight || 0) +
-                      (document.querySelector('.lang-toggle')?.offsetHeight || 0);
-    const top = vpSlot.getBoundingClientRect().top + window.pageYOffset - navOffset - 30;
-    window.scrollTo({ top, behavior: 'smooth' });
-  });
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      // Flottant seulement si le visiteur a dépassé la vidéo en descendant
-      const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      setFloating(scrolledPast && !dismissed);
-    }, { threshold: 0 }).observe(vpSlot);
-  }
-
-  // Onglet en arrière-plan : pause ; retour : reprise (sauf pause volontaire)
-  document.addEventListener('visibilitychange', () => {
+  // onglet en arriere-plan : pause ; retour : reprise (sauf pause volontaire)
+  document.addEventListener('visibilitychange', function() {
+    if (!vpBackend) return;
     if (document.hidden) {
-      promoVideo.pause();
-    } else if (!userPaused && !promoVideo.ended) {
-      tryPlay();
+      vpBackend.pause();
+    } else {
+      vpTryPlay();
     }
   });
+
+  // on charge l'API YouTube ; si elle ne se charge pas, on passe au mp4
+  const ytTag = document.createElement('script');
+  ytTag.src = 'https://www.youtube.com/iframe_api';
+  let apiTimer = setTimeout(function() {
+    if (!vpBackend) buildMp4Backend();
+  }, 8000);
+  window.onYouTubeIframeAPIReady = function() {
+    clearTimeout(apiTimer);
+    if (!vpBackend) buildYtBackend();
+  };
+  ytTag.onerror = function() {
+    clearTimeout(apiTimer);
+    if (!vpBackend) buildMp4Backend();
+  };
+  document.head.appendChild(ytTag);
 
   updateVideoUI();
 }
