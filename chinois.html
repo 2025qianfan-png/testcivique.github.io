@@ -6,8 +6,9 @@
     <title>中文培训 · Chinois - Mille Voiles</title>
     <link rel="icon" href="icons/icon-192x192.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="chinois.css">
+    <link rel="stylesheet" href="chinois.css?v=8a">
     <meta name="theme-color" content="#c0392b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +46,9 @@
         <a href="index.html" class="nav-brand">
             <i class="fas fa-sailboat"></i> <span id="navBrand">Mille Voiles</span>
         </a>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
         <div class="nav-links" id="navLinks">
+            <button class="nav-close" id="navClose" aria-label="Fermer">×</button>
             <a href="index.html#accueil" id="navHome">Accueil</a>
             <a href="#cours" id="navCours">Cours</a>
             <a href="#niveaux" id="navNiveaux">Niveaux</a>
@@ -67,6 +70,7 @@
         </div>
     </div>
 </nav>
+<div class="nav-backdrop" id="navBackdrop"></div>
 
 <!-- HERO -->
 <section class="hero" id="accueil">
@@ -83,10 +87,7 @@
             </div>
             <div class="hero-image">
                 <div class="hero-image-wrapper">
-                    <div class="hero-placeholder">
-                        <i class="fas fa-language"></i>
-                        <span>中文</span>
-                    </div>
+                    <img src="images/chinois/hero.jpg" alt="Cours de chinois" class="hero-illustration">
                     <div class="floating-badge">
                         <i class="fas fa-award"></i>
                         <span id="heroBadge">HSK · 对话 · 商务</span>
@@ -254,6 +255,15 @@
 </section>
 
 <!-- CONTACT / FOOTER -->
+<!-- BANDEAU REVE -->
+<section class="dream-band">
+    <div class="dream-band-inner">
+        <h2 id="dreamTitle">Apprenez le chinois avec des professionnels</h2>
+        <p id="dreamText">Des cours de chinois mandarin pour tous les niveaux, dispensés par des professeurs natifs expérimentés.</p>
+        <a href="#cours" class="btn-primary"><span id="dreamBtn">Découvrir les cours</span></a>
+    </div>
+</section>
+
 <footer class="main-footer" id="contact">
     <div class="container">
         <div class="footer-grid">

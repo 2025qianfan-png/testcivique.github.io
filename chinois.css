@@ -1328,3 +1328,65 @@ body {
         padding: 20px 16px;
     }
 }
+
+/* ================= MIYAZAKI (page chinois) ================= */
+.page-chinois .hero-illustration { width: 100%; max-width: 520px; border-radius: 28px; box-shadow: 0 18px 40px rgba(192, 57, 43, 0.25); display: block; }
+.page-chinois .hero-image-wrapper { position: relative; }
+
+/* medaillons peints sur les cartes de cours */
+.page-chinois .cours-icon { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(192, 57, 43, 0.25); font-size: 0; flex-shrink: 0; }
+.page-chinois .cours-icon i { display: none; }
+.page-chinois .cours-grid .cours-card:nth-child(1) .cours-icon { background: url('images/chinois/med-initiation.jpg') center / cover no-repeat; }
+.page-chinois .cours-grid .cours-card:nth-child(2) .cours-icon { background: url('images/chinois/med-conversation.jpg') center / cover no-repeat; }
+.page-chinois .cours-grid .cours-card:nth-child(3) .cours-icon { background: url('images/ui/btn-gold.jpg') center / cover no-repeat; }
+.page-chinois .cours-grid .cours-card:nth-child(4) .cours-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; }
+
+/* boutons peints (rouge d'origine) */
+.page-chinois .btn-primary { background: url('images/ui/btn-red.jpg') center / 100% 100% no-repeat; border-color: transparent; box-shadow: 0 10px 24px rgba(192, 57, 43, 0.35); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.page-chinois .btn-secondary { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--red); }
+.page-chinois .btn-cours { background: url('images/ui/btn-red.jpg') center / 100% 100% no-repeat; color: #fff; border-color: transparent; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.page-chinois .user-menu-btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--red); border-color: transparent; }
+
+/* titres manuscrits + trait de pinceau rouge */
+.page-chinois .section-label h2, .page-chinois #coursTitle, .page-chinois #niveauxTitle, .page-chinois #cultureTitle { font-family: 'Zhi Mang Xing', cursive; font-size: 2.3rem; font-weight: 400; color: var(--red-dark); }
+.page-chinois .section-label h2::after, .page-chinois #coursTitle::after, .page-chinois #niveauxTitle::after, .page-chinois #cultureTitle::after { content: ''; display: block; width: 130px; height: 9px; margin: 6px auto 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='9'%3E%3Cpath d='M3 6 Q 33 1 65 5 T 127 4' stroke='%23c0392b' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.page-chinois .label-tag { display: block; width: max-content; margin: 0 auto 10px; }
+
+/* numeros de niveau : cercles peints */
+.page-chinois .niveau-number { background: url('images/ui/btn-red.jpg') center / cover no-repeat; color: #fff; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(192, 57, 43, 0.25); }
+.page-chinois .culture-tag { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--red-dark); }
+
+/* bandeau reve */
+.page-chinois .dream-band { position: relative; padding: 96px 20px; background: url('images/chinois/dream-band.jpg') center / cover no-repeat; color: #fff; text-align: center; overflow: hidden; }
+.page-chinois .dream-band::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(192, 57, 43, 0.25), rgba(10, 22, 40, 0.55)); pointer-events: none; }
+.page-chinois .dream-band-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+.page-chinois .dream-band h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.4rem; font-weight: 400; margin-bottom: 12px; }
+.page-chinois .dream-band p { font-size: 1.1rem; opacity: 0.95; margin-bottom: 22px; }
+
+/* modales personnalisees */
+.page-chinois .modal-content { background: #fffdf6 linear-gradient(180deg, rgba(192, 57, 43, 0.05), rgba(255, 255, 255, 0)); border-radius: 28px 22px 26px 20px; border: 2px solid rgba(192, 57, 43, 0.25); box-shadow: 0 24px 60px rgba(192, 57, 43, 0.28); overflow: hidden; animation: modalPop 0.35s ease; position: relative; }
+.page-chinois .modal-content::before { content: ''; position: absolute; top: 10px; right: 14px; width: 52px; height: 52px; background: url('images/ui/orn-flower.png') center / contain no-repeat; pointer-events: none; }
+.page-chinois .modal-content::after { content: ''; position: absolute; bottom: 8px; left: 12px; width: 56px; height: 40px; background: url('images/ui/orn-boat.png') center / contain no-repeat; pointer-events: none; opacity: 0.85; }
+.page-chinois .modal-header { border-bottom: 2px dashed rgba(192, 57, 43, 0.35); }
+.page-chinois .modal-header h3 { font-family: 'Zhi Mang Xing', cursive; font-size: 1.7rem; color: var(--red-dark); }
+@keyframes modalPop { from { transform: translateY(16px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* pied de page : ciel de nuit avec etoiles */
+.page-chinois .main-footer { background: linear-gradient(180deg, #5c0a0a, #0a1628); position: relative; overflow: hidden; }
+.page-chinois .main-footer::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 28% 68%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 45% 15%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 62% 55%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 78% 28%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 90% 62%, rgba(255,255,255,0.7), transparent); pointer-events: none; }
+.page-chinois .main-footer .container { position: relative; z-index: 1; }
+
+/* hamburger + tiroir sur mobile */
+.page-chinois .hamburger { display: none; background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border: none; width: 46px; height: 46px; border-radius: 12px; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.page-chinois .hamburger span { display: block; width: 22px; height: 3px; background: var(--red-dark); border-radius: 2px; }
+.page-chinois .nav-close { display: none; }
+.page-chinois .nav-backdrop { display: none; }
+@media (max-width: 768px) {
+  .page-chinois .hamburger { display: flex; }
+  .page-chinois .nav-links { position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 320px; background: #fffdf6; z-index: 1001; flex-direction: column; align-items: flex-start; padding: 70px 24px 24px; gap: 6px; transform: translateX(-105%); transition: transform 0.3s ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); overflow-y: auto; }
+  .page-chinois .nav-links.open { transform: translateX(0); }
+  .page-chinois .nav-close { display: block; position: absolute; top: 14px; right: 16px; background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; color: var(--red-dark); cursor: pointer; }
+  .page-chinois .nav-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 22, 40, 0.5); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .page-chinois .nav-backdrop.show { opacity: 1; pointer-events: auto; }
+  .page-chinois body.nav-open { overflow: hidden; }
+}

@@ -19,6 +19,9 @@ var dict = {
         heroDesc: "Des cours de chinois mandarin pour tous les niveaux, dispensés par des professeurs natifs expérimentés. De la conversation quotidienne au chinois des affaires.",
         heroBtn1: "Découvrir les cours",
         heroBtn2: "Nos niveaux",
+        dreamTitle: "Apprenez le chinois avec des professionnels",
+        dreamText: "Des cours de chinois mandarin pour tous les niveaux, dispensés par des professeurs natifs expérimentés.",
+        dreamBtn: "Découvrir les cours",
         heroBadge: "HSK · 对话 · 商务",
         stat1Label: "Étudiants formés",
         stat2Label: "Niveaux disponibles",
@@ -105,6 +108,9 @@ var dict = {
         heroDesc: "面向所有水平的普通话课程，由经验丰富的中文母语老师授课。从日常会话到商务中文。",
         heroBtn1: "了解课程",
         heroBtn2: "查看等级",
+        dreamTitle: "跟着专业老师学中文",
+        dreamText: "面向所有水平的普通话课程，由经验丰富的中文母语老师授课。",
+        dreamBtn: "了解课程",
         heroBadge: "HSK · 会话 · 商务",
         stat1Label: "培训学员",
         stat2Label: "可选等级",
@@ -445,6 +451,7 @@ window.addEventListener('scroll', function() {
 // ============================================================
 // 初始化
 // ============================================================
+document.body.classList.add('page-chinois');
 document.addEventListener('DOMContentLoaded', function() {
     switchLanguage(currentLang);
     checkAuth();
@@ -462,3 +469,26 @@ window.closeProfileModal = closeProfileModal;
 window.updateProfile = updateProfile;
 window.showToast = showToast;
 window.handleCoursClick = handleCoursClick;
+
+// ---------- hamburger + tiroir + scroll-spy ----------
+(function() {
+  var btn = document.getElementById('hamburgerBtn');
+  var links = document.getElementById('navLinks');
+  var backdrop = document.getElementById('navBackdrop');
+  var closeBtn = document.getElementById('navClose');
+  function closeNav() { if (links) links.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); document.body.classList.remove('nav-open'); }
+  if (btn && links) {
+    btn.addEventListener('click', function() { links.classList.add('open'); if (backdrop) backdrop.classList.add('show'); document.body.classList.add('nav-open'); });
+  }
+  if (closeBtn) closeBtn.addEventListener('click', closeNav);
+  if (backdrop) backdrop.addEventListener('click', closeNav);
+  if (links) links.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeNav); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeNav(); });
+  var map = [['accueil', 'navHome'], ['cours', 'navCours'], ['niveaux', 'navNiveaux'], ['contact', 'navContact']];
+  var nav = {};
+  map.forEach(function(pair) { var el = document.getElementById(pair[1]); if (el) nav[pair[0]] = el; });
+  function setActive(id) { Object.keys(nav).forEach(function(k) { nav[k].classList.toggle('active', k === id); }); }
+  if (!('IntersectionObserver' in window) || !Object.keys(nav).length) return;
+  var obs = new IntersectionObserver(function(entries) { entries.forEach(function(en) { if (en.isIntersecting) setActive(en.target.id); }); }, { rootMargin: '-35% 0px -55% 0px' });
+  map.forEach(function(pair) { var sec = document.getElementById(pair[0]); if (sec) obs.observe(sec); });
+})();
