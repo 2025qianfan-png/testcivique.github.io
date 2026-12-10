@@ -19,6 +19,9 @@ const dict = {
         heroDesc: "Des ateliers de programmation, d'intelligence artificielle et de data science pour tous les niveaux. Devenez acteur de la transformation numérique.",
         heroBtn1: "Découvrir les programmes",
         heroBtn2: "Voir les projets",
+        dreamTitle: "L'avenir se code aujourd'hui",
+        dreamText: "Des ateliers de programmation, d'intelligence artificielle et de data science pour tous les niveaux.",
+        dreamBtn: "Découvrir les programmes",
         heroBadge: "Python · IA · Data",
         stat1Label: "Étudiants formés",
         stat2Label: "Projets réalisés",
@@ -101,6 +104,9 @@ const dict = {
         heroDesc: "面向所有水平的编程、人工智能和数据科学工作坊。成为数字化转型的参与者。",
         heroBtn1: "了解课程",
         heroBtn2: "查看项目",
+        dreamTitle: "未来从代码开始",
+        dreamText: "面向所有水平的编程、人工智能和数据科学工作坊。",
+        dreamBtn: "了解课程",
         heroBadge: "Python · 人工智能 · 数据",
         stat1Label: "培训学员",
         stat2Label: "完成项目",
@@ -437,6 +443,7 @@ window.addEventListener('scroll', function() {
 // ============================================================
 // 初始化
 // ============================================================
+document.body.classList.add('page-ia');
 document.addEventListener('DOMContentLoaded', function() {
     switchLanguage(currentLang);
     checkAuth();
@@ -454,3 +461,26 @@ window.closeProfileModal = closeProfileModal;
 window.updateProfile = updateProfile;
 window.showToast = showToast;
 window.handleProgramClick = handleProgramClick;
+
+// ---------- hamburger + tiroir + scroll-spy ----------
+(function() {
+  var btn = document.getElementById('hamburgerBtn');
+  var links = document.getElementById('navLinks');
+  var backdrop = document.getElementById('navBackdrop');
+  var closeBtn = document.getElementById('navClose');
+  function closeNav() { if (links) links.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); document.body.classList.remove('nav-open'); }
+  if (btn && links) {
+    btn.addEventListener('click', function() { links.classList.add('open'); if (backdrop) backdrop.classList.add('show'); document.body.classList.add('nav-open'); });
+  }
+  if (closeBtn) closeBtn.addEventListener('click', closeNav);
+  if (backdrop) backdrop.addEventListener('click', closeNav);
+  if (links) links.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', closeNav); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeNav(); });
+  var map = [['accueil', 'navHome'], ['programmes', 'navProgrammes'], ['projets', 'navProjets'], ['contact', 'navContact']];
+  var nav = {};
+  map.forEach(function(pair) { var el = document.getElementById(pair[1]); if (el) nav[pair[0]] = el; });
+  function setActive(id) { Object.keys(nav).forEach(function(k) { nav[k].classList.toggle('active', k === id); }); }
+  if (!('IntersectionObserver' in window) || !Object.keys(nav).length) return;
+  var obs = new IntersectionObserver(function(entries) { entries.forEach(function(en) { if (en.isIntersecting) setActive(en.target.id); }); }, { rootMargin: '-35% 0px -55% 0px' });
+  map.forEach(function(pair) { var sec = document.getElementById(pair[0]); if (sec) obs.observe(sec); });
+})();

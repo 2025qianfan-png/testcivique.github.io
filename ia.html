@@ -6,8 +6,9 @@
     <title>IA & Computer Science - Mille Voiles</title>
     <link rel="icon" href="icons/icon-192x192.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="ia.css">
+    <link rel="stylesheet" href="ia.css?v=9a">
     <meta name="theme-color" content="#27ae60">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +46,9 @@
         <a href="index.html" class="nav-brand">
             <i class="fas fa-sailboat"></i> <span id="navBrand">Mille Voiles</span>
         </a>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu" aria-controls="navLinks"><span></span><span></span><span></span></button>
         <div class="nav-links" id="navLinks">
+            <button class="nav-close" id="navClose" aria-label="Fermer">×</button>
             <a href="index.html#accueil" id="navHome">Accueil</a>
             <a href="#programmes" id="navProgrammes">Programmes</a>
             <a href="#projets" id="navProjets">Projets</a>
@@ -67,6 +70,7 @@
         </div>
     </div>
 </nav>
+<div class="nav-backdrop" id="navBackdrop"></div>
 
 <!-- HERO -->
 <section class="hero" id="accueil">
@@ -83,9 +87,7 @@
             </div>
             <div class="hero-image">
                 <div class="hero-image-wrapper">
-                    <div class="hero-placeholder">
-                        <i class="fas fa-microchip"></i>
-                    </div>
+                    <img src="images/ia/hero.jpg" alt="Ateliers IA et programmation" class="hero-illustration">
                     <div class="floating-badge">
                         <i class="fas fa-code"></i>
                         <span id="heroBadge">Python · IA · Data</span>
@@ -238,6 +240,15 @@
 </section>
 
 <!-- CONTACT / FOOTER -->
+<!-- BANDEAU REVE -->
+<section class="dream-band">
+    <div class="dream-band-inner">
+        <h2 id="dreamTitle">L'avenir se code aujourd'hui</h2>
+        <p id="dreamText">Des ateliers de programmation, d'intelligence artificielle et de data science pour tous les niveaux.</p>
+        <a href="#programmes" class="btn-primary"><span id="dreamBtn">Découvrir les programmes</span></a>
+    </div>
+</section>
+
 <footer class="main-footer" id="contact">
     <div class="container">
         <div class="footer-grid">

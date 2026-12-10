@@ -1249,3 +1249,62 @@ body {
         padding: 20px 16px;
     }
 }
+
+/* ================= MIYAZAKI (page IA) ================= */
+.page-ia .hero-illustration { width: 100%; max-width: 520px; border-radius: 28px; box-shadow: 0 18px 40px rgba(39, 174, 96, 0.25); display: block; }
+.page-ia .hero-image-wrapper { position: relative; }
+
+/* medaillons peints sur les cartes de programme */
+.page-ia .programme-icon { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(39, 174, 96, 0.25); font-size: 0; flex-shrink: 0; }
+.page-ia .programme-icon i { display: none; }
+.page-ia .programmes-grid .programme-card:nth-child(1) .programme-icon { background: url('images/ia/med-python.jpg') center / cover no-repeat; }
+.page-ia .programmes-grid .programme-card:nth-child(2) .programme-icon { background: url('images/ia/med-ai.jpg') center / cover no-repeat; }
+.page-ia .programmes-grid .programme-card:nth-child(3) .programme-icon { background: url('images/ui/btn-green.jpg') center / cover no-repeat; }
+.page-ia .programmes-grid .programme-card:nth-child(4) .programme-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; }
+
+/* boutons peints (vert d'origine) */
+.page-ia .btn-primary { background: url('images/ui/btn-green.jpg') center / 100% 100% no-repeat; border-color: transparent; box-shadow: 0 10px 24px rgba(39, 174, 96, 0.35); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.page-ia .btn-secondary { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--green-dark); }
+.page-ia .btn-prog { background: url('images/ui/btn-green.jpg') center / 100% 100% no-repeat; color: #fff; border-color: transparent; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.page-ia .user-menu-btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--green-dark); border-color: transparent; }
+
+/* titres manuscrits + trait de pinceau vert */
+.page-ia .section-label h2, .page-ia #progTitle, .page-ia #toolsTitle { font-family: 'Zhi Mang Xing', cursive; font-size: 2.3rem; font-weight: 400; color: var(--green-dark); }
+.page-ia .section-label h2::after, .page-ia #progTitle::after, .page-ia #toolsTitle::after { content: ''; display: block; width: 130px; height: 9px; margin: 6px auto 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='9'%3E%3Cpath d='M3 6 Q 33 1 65 5 T 127 4' stroke='%2327ae60' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.page-ia .label-tag { display: block; width: max-content; margin: 0 auto 10px; }
+.page-ia .tool-tag { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--green-dark); }
+
+/* bandeau reve */
+.page-ia .dream-band { position: relative; padding: 96px 20px; background: url('images/ia/dream-band.jpg') center / cover no-repeat; color: #fff; text-align: center; overflow: hidden; }
+.page-ia .dream-band::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(39, 174, 96, 0.25), rgba(10, 22, 40, 0.55)); pointer-events: none; }
+.page-ia .dream-band-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+.page-ia .dream-band h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.4rem; font-weight: 400; margin-bottom: 12px; }
+.page-ia .dream-band p { font-size: 1.1rem; opacity: 0.95; margin-bottom: 22px; }
+
+/* modales personnalisees */
+.page-ia .modal-content { background: #fffdf6 linear-gradient(180deg, rgba(39, 174, 96, 0.05), rgba(255, 255, 255, 0)); border-radius: 28px 22px 26px 20px; border: 2px solid rgba(39, 174, 96, 0.25); box-shadow: 0 24px 60px rgba(39, 174, 96, 0.28); overflow: hidden; animation: modalPop 0.35s ease; position: relative; }
+.page-ia .modal-content::before { content: ''; position: absolute; top: 10px; right: 14px; width: 52px; height: 52px; background: url('images/ui/orn-flower.png') center / contain no-repeat; pointer-events: none; }
+.page-ia .modal-content::after { content: ''; position: absolute; bottom: 8px; left: 12px; width: 56px; height: 40px; background: url('images/ui/orn-boat.png') center / contain no-repeat; pointer-events: none; opacity: 0.85; }
+.page-ia .modal-header { border-bottom: 2px dashed rgba(39, 174, 96, 0.35); }
+.page-ia .modal-header h3 { font-family: 'Zhi Mang Xing', cursive; font-size: 1.7rem; color: var(--green-dark); }
+@keyframes modalPop { from { transform: translateY(16px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* pied de page : ciel de nuit avec etoiles */
+.page-ia .main-footer { background: linear-gradient(180deg, #0a3d1e, #0a1628); position: relative; overflow: hidden; }
+.page-ia .main-footer::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 28% 68%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 45% 15%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 62% 55%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 78% 28%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 90% 62%, rgba(255,255,255,0.7), transparent); pointer-events: none; }
+.page-ia .main-footer .container { position: relative; z-index: 1; }
+
+/* hamburger + tiroir sur mobile */
+.page-ia .hamburger { display: none; background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border: none; width: 46px; height: 46px; border-radius: 12px; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.page-ia .hamburger span { display: block; width: 22px; height: 3px; background: var(--green-dark); border-radius: 2px; }
+.page-ia .nav-close { display: none; }
+.page-ia .nav-backdrop { display: none; }
+@media (max-width: 768px) {
+  .page-ia .hamburger { display: flex; }
+  .page-ia .nav-links { position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 320px; background: #fffdf6; z-index: 1001; flex-direction: column; align-items: flex-start; padding: 70px 24px 24px; gap: 6px; transform: translateX(-105%); transition: transform 0.3s ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); overflow-y: auto; }
+  .page-ia .nav-links.open { transform: translateX(0); }
+  .page-ia .nav-close { display: block; position: absolute; top: 14px; right: 16px; background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; color: var(--green-dark); cursor: pointer; }
+  .page-ia .nav-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 22, 40, 0.5); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .page-ia .nav-backdrop.show { opacity: 1; pointer-events: auto; }
+  .page-ia body.nav-open { overflow: hidden; }
+}
