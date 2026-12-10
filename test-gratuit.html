@@ -6,6 +6,7 @@
 <title>Test Civique - Association Mille Voiles</title>
 <link rel="icon" href="icons/icon-192x192.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- EmailJS库 -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
@@ -1236,13 +1237,46 @@ h1, h2, h3, h4 {
   overflow-y: auto;
   flex: 1;
 }
+
+/* ================= MIYAZAKI (page test gratuit) ================= */
+.page-test .disclaimer-banner img, .page-test .results-banner img { width: 100%; height: 200px; object-fit: cover; display: block; border-radius: 24px 24px 0 0; }
+.page-test .results-banner img { border-radius: 24px; margin-bottom: 20px; }
+.page-test .question-medallion { width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(0, 64, 128, 0.25); overflow: hidden; }
+.page-test .question-medallion img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* boutons peints (bleu ciel d'origine) */
+.page-test .btn-primary { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); box-shadow: 0 10px 24px rgba(0, 102, 204, 0.35); }
+.page-test .btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border-color: transparent; color: var(--primary-blue); }
+.page-test .btn-success { background: url('images/ui/btn-green.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.page-test .nav-btn { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; }
+.page-test .btn-disclaimer { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; border-color: transparent; color: #fff; }
+
+/* carte de question : papier chaud */
+.page-test .question-card { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.2); border-radius: 28px 22px 26px 20px; box-shadow: 0 14px 30px rgba(0, 64, 128, 0.12); }
+.page-test .question-counter h3 { font-family: 'Zhi Mang Xing', cursive; font-size: 1.9rem; font-weight: 400; color: var(--primary-blue); }
+.page-test .option { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.18); border-radius: 18px; }
+.page-test .option:hover { border-color: var(--primary-light-blue); background: #f0f7ff; }
+.page-test .option.selected { border-color: var(--green); background: #eafaf1; }
+
+/* modale disclaimer personnalisee */
+.page-test .disclaimer-content { background: #fffdf6 linear-gradient(180deg, rgba(0, 102, 204, 0.05), rgba(255, 255, 255, 0)); border-radius: 28px 22px 26px 20px; border: 2px solid rgba(0, 102, 204, 0.25); box-shadow: 0 24px 60px rgba(0, 64, 128, 0.28); overflow: hidden; position: relative; }
+.page-test .disclaimer-header h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 1.8rem; font-weight: 400; color: var(--primary-blue); }
+
+/* en-tete du test + resultats */
+.page-test .test-header { background: linear-gradient(135deg, #004080, #0066cc); border-radius: 0 0 28px 28px; }
+.page-test .test-header h1 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.2rem; font-weight: 400; }
+.page-test .score-display { font-family: 'Zhi Mang Xing', cursive; font-size: 3rem; color: #f39c12; }
+.page-test .results-container { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.2); border-radius: 28px 22px 26px 20px; box-shadow: 0 14px 30px rgba(0, 64, 128, 0.12); padding: 0 0 30px; overflow: hidden; }
+.page-test .test-footer { background: linear-gradient(180deg, #0a2a5c, #0a1628); color: #c8d6e5; }
+
 </style>
 </head>
-<body>
+<body class="page-test">
 
 <!-- Disclaimer Modal -->
 <div id="disclaimerModal" class="disclaimer-overlay">
   <div class="disclaimer-content">
+    <div class="disclaimer-banner"><img src="images/test/hero.jpg" alt="Test de positionnement"></div>
     <div class="disclaimer-header">
       <h2>Test de positionnement pour la formation à l’examen civique </h2>
       <p class="disclaimer-subtitle">公民考试培训入学水平测试</p>
@@ -1454,6 +1488,7 @@ h1, h2, h3, h4 {
     
     <!-- Question -->
     <div class="question-card">
+      <div class="question-medallion"><img src="images/test/med-question.jpg" alt="Question"></div>
       <div class="question-text" id="questionText">Chargement de la question...</div>
       
       <div class="options-container" id="optionsContainer">
@@ -1481,6 +1516,7 @@ h1, h2, h3, h4 {
   <!-- Results Container -->
   <div id="resultsContainer" class="results-container">
     <div class="results-content">
+      <div class="results-banner"><img src="images/test/results.jpg" alt="Résultats"></div>
       <div class="results-header">
         <div class="score-display" id="scoreDisplay">0/20</div>
         <div class="score-text" id="scoreText">Chargement de votre résultat...</div>
