@@ -2550,13 +2550,8 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .hero .container { position: relative; z-index: 1; }
 .page-hub .hero h2, .page-hub .hero p { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
 
-/* nuages qui derivent + petales qui tombent dans le hero */
-.page-hub .hero-clouds, .page-hub .hero-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.page-hub .hero-clouds .cloud { position: absolute; background: rgba(255, 255, 255, 0.55); border-radius: 50%; filter: blur(2px); animation: heroCloudDrift 120s linear infinite; opacity: 0; }
-.page-hub .hero-clouds .c1 { width: 110px; height: 34px; top: 12%; left: -120px; }
-.page-hub .hero-clouds .c2 { width: 84px; height: 28px; top: 28%; left: -100px; animation-duration: 150s; animation-delay: -40s; }
-.page-hub .hero-clouds .c3 { width: 130px; height: 40px; top: 6%; left: -140px; animation-duration: 180s; animation-delay: -90s; }
-@keyframes heroCloudDrift { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 0.55; } 90% { opacity: 0.55; } 100% { transform: translateX(calc(100vw + 220px)); opacity: 0; } }
+/* petales qui tombent doucement dans le hero */
+.page-hub .hero-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 .page-hub .hero-petals span { position: absolute; top: -18px; width: 13px; height: 11px; border-radius: 60% 40% 60% 40%; background: rgba(244, 168, 188, 0.85); animation: heroPetalFall 11s linear infinite; }
 .page-hub .hero-petals span:nth-child(1) { left: 6%; animation-delay: 0s; }
 .page-hub .hero-petals span:nth-child(2) { left: 18%; animation-delay: -3s; animation-duration: 13s; }
@@ -2598,7 +2593,8 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .situation-card:hover .situation-art img { transform: scale(1.05); }
 
 /* icone du bloc "Pret a commencer ?" : fond peint bleu ciel */
-.page-hub .pre-register-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; color: #fff; }
+.page-hub .pre-register-icon { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(0, 64, 128, 0.25); background: url('images/hub/med-cta.jpg') center / cover no-repeat; animation: none; font-size: 0; flex-shrink: 0; }
+.page-hub .pre-register-icon i { display: none; }
 
 /* ---------- boutons peints (bleu ciel d'origine, pas de bleu marine) ---------- */
 .page-hub .btn-primary { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); border-color: transparent; box-shadow: 0 10px 24px rgba(0, 102, 204, 0.35); }
