@@ -1114,6 +1114,8 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 .nav-close { display: none; }
 .nav-backdrop { display: none; }
 
+@keyframes modalPop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
 @media (max-width: 768px) {
   .nav-inner {
     flex-direction: row;
@@ -1236,10 +1238,13 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 
 /* petite fleur peinte dans le coin de la fenetre modale */
 .modal-container {
-  background-image: url('images/ui/orn-flower.png');
-  background-position: right 16px top 16px;
-  background-size: 42px auto;
+  background-color: #fffdf6;
+  background-image: url('images/ui/orn-flower.png'), url('images/ui/orn-boat.png'), linear-gradient(180deg, #fdf6ec 0%, #fffdf6 34%);
+  background-position: right 14px top 14px, left 18px bottom 12px, center;
+  background-size: 42px auto, 54px auto, auto;
   background-repeat: no-repeat;
+  border: 1px solid rgba(26, 42, 92, 0.1);
+  animation: modalPop 0.35s ease;
 }
 
 /* ============================================
