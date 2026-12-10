@@ -210,12 +210,19 @@ const dict = {
   }
 };
 
-let currentLang = 'fr';
+let currentLang = (function () {
+  try {
+    const saved = localStorage.getItem('siteLang');
+    if (saved === 'fr' || saved === 'zh') return saved;
+  } catch (e) {}
+  return ((navigator.language || '').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'fr';
+})();
 
 // ============================================
 // SWITCH LANGUAGE
 // ============================================
 function switchLanguage(lang) {
+  try { localStorage.setItem('siteLang', lang); } catch (e) {}
   currentLang = lang;
   const data = dict[lang];
 
@@ -316,17 +323,29 @@ window.addEventListener('scroll', () => {
 (function() {
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
+  var backdrop = document.getElementById('navBackdrop');
+  var closeBtn = links ? links.querySelector('.nav-close') : null;
   if (!toggle || !links) return;
   function closeMenu() {
     links.classList.remove('open');
     toggle.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function openMenu() {
+    links.classList.add('open');
+    toggle.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
+    if (backdrop) backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
   toggle.addEventListener('click', function() {
-    var open = links.classList.toggle('open');
-    toggle.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (links.classList.contains('open')) closeMenu(); else openMenu();
   });
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMenu(); });
   links.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', closeMenu);
   });
@@ -567,7 +586,7 @@ if (promoFrame && vpPlayer) {
 // INIT
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
-  switchLanguage('fr');
+  switchLanguage(currentLang);
 });
 
 // 暴露给全局

@@ -37,7 +37,7 @@ body {
   background: linear-gradient(180deg, #fdf6ec 0%, #f8fafc 22%, #eef4fa 48%, #e9f0f8 70%, #dfe9f5 88%, #cdd9ec 100%);
   background-attachment: fixed;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; color: var(--brand); line-height: 1.25; }
@@ -126,6 +126,8 @@ section[id] { scroll-margin-top: 130px; }
 .nav-toggle.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
 .nav-toggle.open span:nth-child(2) { opacity: 0; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+.nav-close { display: none; }
+.nav-backdrop { display: none; }
 .user-info { display: flex; align-items: center; gap: 8px; position: relative; padding: 6px 10px; border-radius: 999px; background: rgba(26, 42, 92, 0.06); }
 .user-menu-btn { border: none; background: transparent; color: var(--brand); }
 .user-dropdown {
@@ -181,7 +183,7 @@ section[id] { scroll-margin-top: 130px; }
 /* ---------- titres de section ---------- */
 .section-header { text-align: center; max-width: 760px; margin: 0 auto 44px; }
 .section-tag {
-  display: inline-block; padding: 7px 18px; border-radius: 999px;
+  display: block; width: max-content; margin: 0 auto; padding: 7px 18px; border-radius: 999px;
   background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat;
   color: var(--blue); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.12em;
 }
@@ -394,10 +396,19 @@ section[id] { scroll-margin-top: 130px; }
   .nav-container { flex-wrap: wrap; }
   .nav-toggle { display: flex; }
   .nav-links {
-    display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 2px;
-    padding: 10px 0 6px; border-top: 1px solid rgba(26, 42, 92, 0.08); margin-top: 10px;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 1500;
+    width: min(320px, 86vw); display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 72px 18px 24px; overflow-y: auto;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 44px rgba(15, 26, 58, 0.28);
+    transform: translateX(-106%); visibility: hidden;
+    transition: transform 0.35s ease, visibility 0.35s ease;
   }
-  .nav-links.open { display: flex; }
+  .nav-links.open { transform: none; visibility: visible; }
+  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 1400; background: rgba(15, 26, 58, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .nav-backdrop.open { opacity: 1; pointer-events: auto; }
+  .nav-close { display: flex; position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(26, 42, 92, 0.08); color: var(--brand); font-size: 1.6rem; line-height: 1; }
   .nav-links > a { padding: 12px 14px; font-size: 0.98rem; border-radius: 12px; }
   .user-info { align-self: stretch; justify-content: center; }
   .hero { padding: 44px 0; }
@@ -447,7 +458,7 @@ section[id] { scroll-margin-top: 130px; }
    Rien ne touche les bords de l'écran, rien ne déborde,
    la navigation devient un hamburger sur mobile.
    ============================================================ */
-html { overflow-x: hidden; }
+html { overflow-x: clip; }
 
 .container {
   padding-left: max(22px, env(safe-area-inset-left));
@@ -496,7 +507,7 @@ html { overflow-x: hidden; }
 .features-section { padding-top: 20px; }
 .features-header { text-align: center; max-width: 780px; margin: 0 auto 40px; }
 .features-tag {
-  display: inline-block; padding: 8px 18px; border-radius: 999px;
+  display: block; width: max-content; margin: 0 auto; padding: 8px 18px; border-radius: 999px;
   background: url('images/ui/btn-gold.jpg') center / 100% 100% no-repeat;
   color: var(--brand); font-weight: 700; font-size: 0.9rem;
   box-shadow: 0 6px 18px rgba(15, 26, 58, 0.1);

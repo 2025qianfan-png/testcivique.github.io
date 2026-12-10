@@ -33,6 +33,7 @@
             <i class="fas fa-sailboat"></i> <span id="navBrand">Mille Voiles</span>
         </a>
         <div class="nav-links" id="navLinks">
+            <button class="nav-close" aria-label="Fermer le menu">×</button>
             <a href="examen-civique.html" id="navBack"><i class="fas fa-arrow-left"></i> <span id="navBackText">Retour</span></a>
             <a href="#debutant" id="navDebutant">Débutant</a>
             <a href="#intermediaire" id="navIntermediaire">Intermédiaire</a>
@@ -45,6 +46,7 @@
         <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
     </div>
 </nav>
+<div class="nav-backdrop" id="navBackdrop"></div>
 
 <!-- HERO -->
 <section class="hero">
@@ -375,17 +377,29 @@
 (function() {
   var toggle = document.getElementById('navToggle');
   var links = document.getElementById('navLinks');
+  var backdrop = document.getElementById('navBackdrop');
+  var closeBtn = links ? links.querySelector('.nav-close') : null;
   if (!toggle || !links) return;
   function closeMenu() {
     links.classList.remove('open');
     toggle.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function openMenu() {
+    links.classList.add('open');
+    toggle.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
+    if (backdrop) backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
   toggle.addEventListener('click', function() {
-    var open = links.classList.toggle('open');
-    toggle.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (links.classList.contains('open')) closeMenu(); else openMenu();
   });
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMenu(); });
   links.querySelectorAll('a').forEach(function(a) {
     a.addEventListener('click', closeMenu);
   });

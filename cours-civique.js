@@ -267,12 +267,19 @@ const dict = {
 // ============================================================
 // 全局变量
 // ============================================================
-let currentLang = 'fr';
+let currentLang = (function () {
+    try {
+        const saved = localStorage.getItem('siteLang');
+        if (saved === 'fr' || saved === 'zh') return saved;
+    } catch (e) {}
+    return ((navigator.language || '').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'fr';
+})();
 
 // ============================================================
 // 语言切换
 // ============================================================
 function switchLanguage(lang) {
+    try { localStorage.setItem('siteLang', lang); } catch (e) {}
     currentLang = lang;
     const data = dict[lang];
 
@@ -351,7 +358,7 @@ window.addEventListener('scroll', function() {
 // 初始化
 // ============================================================
 document.addEventListener('DOMContentLoaded', function() {
-    switchLanguage('fr');
+    switchLanguage(currentLang);
 });
 
 // 暴露函数给 HTML

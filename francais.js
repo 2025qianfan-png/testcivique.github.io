@@ -221,7 +221,13 @@ const dict = {
 // ============================================================
 // 全局变量
 // ============================================================
-let currentLang = 'fr';
+let currentLang = (function () {
+    try {
+        const saved = localStorage.getItem('siteLang');
+        if (saved === 'fr' || saved === 'zh') return saved;
+    } catch (e) {}
+    return ((navigator.language || '').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'fr';
+})();
 let currentUser = null;
 
 // ============================================================
@@ -241,6 +247,7 @@ function escapeHtml(s) {
 // 语言切换
 // ============================================================
 function switchLanguage(lang) {
+    try { localStorage.setItem('siteLang', lang); } catch (e) {}
     currentLang = lang;
     const data = dict[lang];
 
@@ -859,7 +866,7 @@ window.addEventListener('scroll', () => {
 // 初始化
 // ============================================================
 document.addEventListener('DOMContentLoaded', function() {
-    switchLanguage('fr');
+    switchLanguage(currentLang);
     checkAuth();
     renderAllSections();
     loadFeedbacks();
