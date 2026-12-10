@@ -420,17 +420,15 @@ section[id] { scroll-margin-top: 130px; }
   .main-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav-toggle { display: flex; }
   .nav-links {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 1500;
-    width: min(320px, 86vw); display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    position: fixed; top: 0; left: -100%; z-index: 1500;
+    width: 75%; max-width: 320px; height: 100vh; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
     padding: 72px 18px 24px; overflow-y: auto; overflow-x: hidden;
     background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 0 44px rgba(15, 26, 58, 0.28);
-    transform: translateX(-106%); visibility: hidden;
-    transition: transform 0.35s ease, visibility 0.35s ease;
+    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.15);
+    transition: left 0.3s ease;
   }
-  .nav-links.open { transform: none; visibility: visible; }
-  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 1400; background: rgba(15, 26, 58, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .nav-links.open { left: 0; }
+  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 900; background: rgba(15, 26, 58, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
   .nav-backdrop.open { opacity: 1; pointer-events: auto; }
   .nav-close { display: none; }
   .nav-links > a { padding: 12px 14px; font-size: 0.98rem; border-radius: 12px; }
