@@ -133,7 +133,8 @@ const dict = {
         footerCopyZh: "千帆协会 版权所有",
         modalTitle: "📩 Demande d'inscription",
         modalText: "Veuillez nous contacter par email ou WeChat pour vous inscrire à une formation.",
-        modalCloseBtn: "Fermer"
+        modalCloseBtn: "Fermer",
+        modalPreBtn: "Pré-inscription"
     },
     zh: {
         mainTitle: "我们的公民课程",
@@ -266,7 +267,8 @@ const dict = {
         footerCopyZh: "Association Mille Voiles · Tous droits réservés",
         modalTitle: "📩 报名咨询",
         modalText: "请通过邮件或微信联系我们报名课程。",
-        modalCloseBtn: "关闭"
+        modalCloseBtn: "关闭",
+        modalPreBtn: "预注册"
     }
 };
 

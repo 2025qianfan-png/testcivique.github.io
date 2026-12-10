@@ -1016,19 +1016,19 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
 
 .card-btn { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 
-/* medaillons peints a la place des icones */
-.card-icon { background-size: cover; background-position: center; }
-.card-icon.blue { background-image: url('images/ui/med-civic.jpg'); }
-.card-icon.orange { background-image: url('images/ui/med-francais.jpg'); }
-.card-icon.green { background-image: url('images/ui/med-ia.jpg'); }
-.card-icon.red { background-image: url('images/ui/med-chinois.jpg'); }
+/* medaillons peints a la place des icones (raccourci complet : sinon le
+   degrade des regles de couleur remet background-size a auto et
+   background-position en haut a gauche, et on ne voit qu'un coin de l'image) */
+.card-icon.blue { background: url('images/ui/med-civic.jpg') center / cover no-repeat; }
+.card-icon.orange { background: url('images/ui/med-francais.jpg') center / cover no-repeat; }
+.card-icon.green { background: url('images/ui/med-ia.jpg') center / cover no-repeat; }
+.card-icon.red { background: url('images/ui/med-chinois.jpg') center / cover no-repeat; }
 .card-icon i { display: none; }
 
-.why-icon { background-size: cover; background-position: center; }
-.why-item:nth-child(1) .why-icon { background-image: url('images/ui/med-asso.jpg'); }
-.why-item:nth-child(2) .why-icon { background-image: url('images/ui/med-cours.jpg'); }
-.why-item:nth-child(3) .why-icon { background-image: url('images/ui/med-groupe.jpg'); }
-.why-item:nth-child(4) .why-icon { background-image: url('images/ui/med-prof.jpg'); }
+.why-item:nth-child(1) .why-icon { background: url('images/ui/med-asso.jpg') center / cover no-repeat; }
+.why-item:nth-child(2) .why-icon { background: url('images/ui/med-cours.jpg') center / cover no-repeat; }
+.why-item:nth-child(3) .why-icon { background: url('images/ui/med-groupe.jpg') center / cover no-repeat; }
+.why-item:nth-child(4) .why-icon { background: url('images/ui/med-prof.jpg') center / cover no-repeat; }
 .why-icon i { display: none; }
 
 /* le soleil peint remplace le halo CSS du hero */

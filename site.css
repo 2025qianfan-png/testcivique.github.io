@@ -638,7 +638,7 @@ html { overflow-x: clip; }
 .comparaison-card li:last-child { border-bottom: none; }
 .modal-contact-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; }
 .modal-contact-item i { color: var(--orange); }
-.modal-actions { margin-top: 20px; text-align: center; }
+.modal-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 /* ---------- mobile : tout tient dans l'écran ---------- */
 @media (max-width: 768px) {
