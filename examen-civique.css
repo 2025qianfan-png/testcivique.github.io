@@ -2627,3 +2627,32 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .modal-body input, .page-hub .modal-body select { border-radius: 14px; background: rgba(0, 102, 204, 0.06); }
 .page-hub .modal-body input:focus, .page-hub .modal-body select:focus { border-color: var(--primary-light-blue); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.18); outline: none; }
 @keyframes modalPop { from { transform: translateY(16px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* ---------- titres de section : ecriture manuscrite + trait de pinceau ---------- */
+.page-hub .section-title h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.3rem; font-weight: 400; color: var(--primary-blue); letter-spacing: 0.02em; }
+.page-hub .section-title h2::after { content: ''; display: block; width: 130px; height: 9px; margin: 6px auto 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='9'%3E%3Cpath d='M3 6 Q 33 1 65 5 T 127 4' stroke='%23ffd633' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+
+/* ---------- medaillons peints des thematiques (1-3) ---------- */
+.page-hub .theme-card:nth-child(1) .theme-icon { background: url('images/hub/theme-valeurs.jpg') center / cover no-repeat; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0, 64, 128, 0.22); }
+.page-hub .theme-card:nth-child(2) .theme-icon { background: url('images/hub/theme-institutions.jpg') center / cover no-repeat; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0, 64, 128, 0.22); }
+.page-hub .theme-card:nth-child(3) .theme-icon { background: url('images/hub/theme-droits.jpg') center / cover no-repeat; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0, 64, 128, 0.22); }
+.page-hub .theme-card:nth-child(1) .theme-icon i, .page-hub .theme-card:nth-child(2) .theme-icon i, .page-hub .theme-card:nth-child(3) .theme-icon i { display: none; }
+
+/* ---------- icones KPI : fonds peints + caracteres manuscrits ---------- */
+.page-hub .kpi-card-icon { font-family: 'Zhi Mang Xing', cursive; font-size: 2.2rem; color: #fff; width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0, 64, 128, 0.22); margin: 0 auto 10px; }
+.page-hub .kpi-card:nth-child(1) .kpi-card-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; }
+.page-hub .kpi-card:nth-child(2) .kpi-card-icon { background: url('images/ui/btn-green.jpg') center / cover no-repeat; }
+.page-hub .kpi-card:nth-child(3) .kpi-card-icon { background: url('images/ui/btn-gold.jpg') center / cover no-repeat; }
+
+/* ---------- cartes FAQ et avis : papier chaud, bords organiques ---------- */
+.page-hub .faq-item { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.18); border-radius: 22px 18px 20px 16px; box-shadow: 0 8px 22px rgba(0, 64, 128, 0.1); }
+.page-hub .faq-item.active { border-color: var(--primary-light-blue); }
+.page-hub .faq-question { font-family: 'Zhi Mang Xing', cursive; font-size: 1.35rem; color: var(--primary-blue); }
+.page-hub .faq-item .faq-toggle { color: var(--primary-light-blue); }
+.page-hub .feedback-card { background: #fffdf6; border: 2px solid rgba(0, 102, 204, 0.18); border-radius: 22px 18px 20px 16px; box-shadow: 0 8px 22px rgba(0, 64, 128, 0.1); }
+.page-hub .feedback-card .stars { color: #f39c12; }
+
+/* ---------- pied de page : ciel de nuit avec etoiles ---------- */
+.page-hub .main-footer { background: linear-gradient(180deg, #0a2a5c, #0a1628); position: relative; overflow: hidden; }
+.page-hub .main-footer::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 28% 68%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 45% 15%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 62% 55%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 78% 28%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 90% 62%, rgba(255,255,255,0.7), transparent); pointer-events: none; }
+.page-hub .main-footer .container { position: relative; z-index: 1; }
