@@ -311,6 +311,32 @@ window.addEventListener('scroll', () => {
 });
 
 // ============================================
+// MENU HAMBURGER (mobile)
+// ============================================
+(function() {
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  if (!toggle || !links) return;
+  function closeMenu() {
+    links.classList.remove('open');
+    toggle.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.addEventListener('click', function() {
+    var open = links.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+  // si on repasse sur ordinateur, le menu se referme
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) closeMenu();
+  });
+})();
+
+// ============================================
 // PROMO VIDEO : YouTube d'abord, videos/promo.mp4 en secours
 // ============================================
 const vpSlot = document.getElementById('vpSlot');
