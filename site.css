@@ -761,3 +761,13 @@ body.page-civique .header-logo i { color: var(--accent); }
 
 /* ---------- Personnalisation : bande rêve de la page civique ---------- */
 .dream-band.dream-band--civique { background-image: url('images/civique/dream-band.jpg'); }
+
+/* ---------- Examen civique (hub) : bleu / jaune d'origine ---------- */
+.page-hub .hero { background: url('images/hub/hero.jpg') center / cover no-repeat; }
+.page-hub .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 64, 128, 0.62), rgba(0, 64, 128, 0.38)); }
+.page-hub .hero .container { position: relative; z-index: 1; }
+.page-hub .hero h2, .page-hub .hero p { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+.page-hub .course-grid .course-card:nth-child(1) .course-icon { background: url('images/hub/med-debutant.jpg') center / cover no-repeat; }
+.page-hub .course-grid .course-card:nth-child(2) .course-icon { background: url('images/hub/med-intermediaire.jpg') center / cover no-repeat; }
+.page-hub .course-grid .course-card .course-icon i { display: none; }
+.dream-band--hub { background-image: url('images/hub/dream-band.jpg'); }
