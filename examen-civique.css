@@ -2552,11 +2552,11 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 
 /* nuages qui derivent + petales qui tombent dans le hero */
 .page-hub .hero-clouds, .page-hub .hero-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.page-hub .hero-clouds .cloud { position: absolute; background: rgba(255, 255, 255, 0.85); border-radius: 50%; filter: blur(2px); animation: heroCloudDrift 46s linear infinite; }
-.page-hub .hero-clouds .c1 { width: 150px; height: 46px; top: 12%; left: -160px; }
-.page-hub .hero-clouds .c2 { width: 110px; height: 36px; top: 26%; left: -120px; animation-duration: 64s; animation-delay: -20s; }
-.page-hub .hero-clouds .c3 { width: 190px; height: 54px; top: 6%; left: -200px; animation-duration: 78s; animation-delay: -44s; }
-@keyframes heroCloudDrift { to { transform: translateX(calc(100vw + 220px)); } }
+.page-hub .hero-clouds .cloud { position: absolute; background: rgba(255, 255, 255, 0.55); border-radius: 50%; filter: blur(2px); animation: heroCloudDrift 120s linear infinite; opacity: 0; }
+.page-hub .hero-clouds .c1 { width: 110px; height: 34px; top: 12%; left: -120px; }
+.page-hub .hero-clouds .c2 { width: 84px; height: 28px; top: 28%; left: -100px; animation-duration: 150s; animation-delay: -40s; }
+.page-hub .hero-clouds .c3 { width: 130px; height: 40px; top: 6%; left: -140px; animation-duration: 180s; animation-delay: -90s; }
+@keyframes heroCloudDrift { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 0.55; } 90% { opacity: 0.55; } 100% { transform: translateX(calc(100vw + 220px)); opacity: 0; } }
 .page-hub .hero-petals span { position: absolute; top: -18px; width: 13px; height: 11px; border-radius: 60% 40% 60% 40%; background: rgba(244, 168, 188, 0.85); animation: heroPetalFall 11s linear infinite; }
 .page-hub .hero-petals span:nth-child(1) { left: 6%; animation-delay: 0s; }
 .page-hub .hero-petals span:nth-child(2) { left: 18%; animation-delay: -3s; animation-duration: 13s; }
@@ -2581,3 +2581,21 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .dream-band h2 { font-family: 'Zhi Mang Xing', cursive; font-size: 2.2rem; line-height: 1.35; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); margin-bottom: 14px; }
 .page-hub .dream-band p { font-size: 1.05rem; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); margin-bottom: 28px; }
 .page-hub .dream-band .btn { display: inline-flex; }
+
+/* medaillon du 3e niveau (Avance) */
+.page-hub .course-grid .course-card:nth-child(3) .course-icon { background: url('images/hub/med-avance.jpg') center / cover no-repeat; }
+
+/* illustrations en haut des cartes de test (comme sur la page francais) */
+.page-hub .test-card { overflow: hidden; }
+.page-hub .test-art { height: 170px; overflow: hidden; }
+.page-hub .test-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s ease; }
+.page-hub .test-card:hover .test-art img { transform: scale(1.05); }
+
+/* illustration en haut de la carte "Mises en situation" */
+.page-hub .situation-card { overflow: hidden; }
+.page-hub .situation-art { height: 200px; overflow: hidden; }
+.page-hub .situation-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s ease; }
+.page-hub .situation-card:hover .situation-art img { transform: scale(1.05); }
+
+/* icone du bloc "Pret a commencer ?" : fond peint bleu ciel */
+.page-hub .pre-register-icon { background: url('images/ui/btn-sky.jpg') center / cover no-repeat; color: #fff; }
