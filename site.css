@@ -200,11 +200,11 @@ section[id] { scroll-margin-top: 130px; }
    Examens : 2 colonnes (comme à l'origine).
    Cours : 4 colonnes (comme à l'origine), 2 sur tablette.
    Ressources : 3 colonnes (comme à l'origine), 2 sur tablette.
-   Avis : 3 colonnes, 2 sur tablette. */
+   Avis : flex centré (1, 2 ou 3 cartes se centrent toutes seules). */
 .exams-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
 .courses-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .resources-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.feedback-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feedback-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .exam-card, .course-card, .resource-card, .feedback-card {
   background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 26px;
   box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
@@ -251,7 +251,9 @@ section[id] { scroll-margin-top: 130px; }
 
 /* ---------- avis ---------- */
 /* .feedback-list : colonnes fixes, voir « grilles et cartes papier » ci-dessus */
-.feedback-card { cursor: default; }
+.feedback-card { cursor: default; display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1 1 300px; max-width: 380px; border-top: 4px solid var(--orange); }
+.feedback-card-header { justify-content: center; }
+.feedback-empty { flex: 1 1 100%; }
 .feedback-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .feedback-card-name { font-weight: 800; color: var(--brand); }
 .feedback-card-meta { color: var(--text-light); font-size: 0.85rem; }
@@ -625,7 +627,8 @@ html { overflow-x: hidden; }
   .section-header h2, .features-header h2, .cours-header h2, .comparaison-section h2 { font-size: 1.75rem; }
   .cours-price { font-size: 1.6rem; }
   .comp-price { font-size: 1.7rem; }
-  .exams-grid, .courses-grid, .resources-grid, .feedback-list { grid-template-columns: 1fr; }
+  .exams-grid, .courses-grid, .resources-grid { grid-template-columns: 1fr; }
+  .feedback-card { flex: 1 1 100%; max-width: none; }
   .exam-card, .course-card, .resource-card, .feature-card { padding: 24px 20px; }
 }
 
@@ -648,7 +651,6 @@ html { overflow-x: hidden; }
 @media (max-width: 1024px) {
   .courses-grid { grid-template-columns: repeat(2, 1fr); }
   .resources-grid { grid-template-columns: repeat(2, 1fr); }
-  .feedback-list { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ============================================================
