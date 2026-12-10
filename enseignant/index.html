@@ -1,0 +1,3947 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Espace Intervenant - Association Mille Voiles</title>
+<link rel="icon" href="/icons/icon-192x192.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --civique: #004080;
+    --civique-light: #0066cc;
+    --civique-accent: #ffd633;
+    --francais: #e67e22;
+    --francais-light: #f39c12;
+    --green: #27ae60;
+    --red: #e74c3c;
+    --orange: #f39c12;
+    --purple: #8e44ad;
+    --blue: #3498db;
+    --gray: #95a5a6;
+    --dark-gray: #333;
+    --medium-gray: #666;
+    --light-gray: #f5f7fa;
+    --white: #fff;
+    --shadow: 0 10px 30px rgba(0,0,0,0.08);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.2);
+    --radius: 12px;
+    --transition: all 0.3s ease;
+}
+body { font-family: 'Open Sans', sans-serif; background: var(--light-gray); color: var(--dark-gray); min-height: 100vh; }
+.container { max-width: 1400px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+/* ============ HEADER ============ */
+.main-header {
+    background: linear-gradient(135deg, var(--civique), var(--civique-light));
+    color: white; padding: 18px 0; transition: background 0.3s;
+}
+.main-header.theme-francais { background: linear-gradient(135deg, var(--francais), var(--francais-light)); }
+.main-header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.main-header h1 { color: white; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.user-info {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 30px;
+    font-size: 0.9rem; font-weight: 600;
+}
+.logout-btn {
+    background: var(--red); color: white; border: none; padding: 8px 16px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 6px;
+}
+
+.logout-btn:hover { background: #c0392b; transform: translateY(-2px); }
+.back-btn {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.back-btn:hover {
+    background: rgba(255,255,255,0.28);
+    transform: translateY(-2px);
+}
+/* ============ TABS ============ */
+.admin-tabs {
+    background: white; border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    position: sticky; top: 0; z-index: 40;
+}
+.admin-tabs .container { display: flex; gap: 4px; padding-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.admin-tabs .container::-webkit-scrollbar { display: none; }
+.admin-tab {
+    padding: 12px 24px; border: none; background: transparent;
+    border-radius: 10px 10px 0 0; font-weight: 600; font-size: 0.95rem;
+    color: var(--medium-gray); cursor: pointer; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    border-bottom: 3px solid transparent; flex-shrink: 0;
+}
+.admin-tab:hover { background: rgba(0,64,128,0.05); color: var(--civique); }
+.admin-tab.active { font-weight: 700; }
+.admin-tab.active[data-cat="civique"] { color: var(--civique); border-bottom-color: var(--civique-accent); }
+.admin-tab.active[data-cat="francais"] { color: var(--francais); border-bottom-color: var(--francais); }
+.admin-tab.active[data-cat="calendar"] { color: var(--purple); border-bottom-color: var(--purple); }
+.admin-tab.hidden { display: none; }
+
+/* ============ STATS ============ */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+@media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+.stat-card {
+    background: white; border-radius: var(--radius); padding: 20px 14px;
+    text-align: center; box-shadow: var(--shadow);
+    border-top: 4px solid var(--civique); transition: var(--transition);
+}
+.stat-card.francais { border-top-color: var(--francais); }
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.stat-card .stat-icon { font-size: 1.8rem; color: var(--civique); margin-bottom: 8px; }
+.stat-card.francais .stat-icon { color: var(--francais); }
+.stat-card .stat-number {
+    font-family: 'Montserrat', sans-serif; font-size: 1.9rem; font-weight: 800;
+    color: var(--civique); line-height: 1.1;
+}
+.stat-card.francais .stat-number { color: var(--francais); }
+.stat-card .stat-label { font-size: 0.78rem; color: var(--medium-gray); margin-top: 4px; }
+
+/* ============ SECTION ============ */
+.section {
+    background: white; border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--civique-accent);
+}
+.section-header.francais { border-bottom-color: var(--francais); }
+.section-header h3 {
+    font-size: 1.1rem; color: var(--civique);
+    display: flex; align-items: center; gap: 8px;
+}
+.section-header.francais h3 { color: var(--francais); }
+
+.filter-btn-active, .filter-btn-inactive {
+    padding: 6px 14px; border: none; border-radius: 30px;
+    cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: var(--transition);
+}
+.filter-btn-active { background: var(--civique); color: white; }
+.filter-btn-active.francais { background: var(--francais); }
+.filter-btn-inactive { background: #e0e0e0; color: var(--medium-gray); }
+.filter-btn-inactive:hover { background: #d0d0d0; }
+
+.add-btn {
+    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 600; background: var(--civique); color: white;
+    transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+}
+.add-btn.francais { background: var(--francais); }
+.add-btn:hover { transform: translateY(-2px); filter: brightness(0.95); }
+
+/* ============ 日期分组 ============ */
+.date-group {
+    border: 1px solid #eef2f7; border-radius: 8px; overflow: hidden;
+    background: white; margin-bottom: 10px;
+}
+.date-group-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: #f8f9fb; cursor: pointer;
+    transition: background 0.2s; font-weight: 600;
+    color: var(--dark-gray); user-select: none;
+}
+.date-group-header:hover { background: #f0f2f5; }
+.date-group-header .toggle-icon {
+    transition: transform 0.3s ease; font-size: 0.75rem;
+    color: var(--medium-gray);
+}
+.date-group-header .toggle-icon.collapsed { transform: rotate(-90deg); }
+.date-group-header .date-label { flex: 1; font-size: 0.92rem; }
+.date-group-header .date-count {
+    background: var(--civique); color: white;
+    padding: 1px 10px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600;
+}
+.date-group-header.francais .date-count { background: var(--francais); }
+.date-group-body { padding: 10px 12px 14px; }
+.date-group-body.collapsed { display: none; }
+
+/* ============ 课程卡片 ============ */
+.course-card {
+    border: 1px solid #eef2f7; border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 10px;
+    background: white; transition: var(--transition);
+}
+.course-card:last-child { margin-bottom: 0; }
+.course-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.course-card.cancelled { opacity: 0.65; background: #fafafa; }
+
+.course-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+}
+.course-title { font-weight: 700; font-size: 1rem; color: var(--civique); }
+.course-title.francais { color: var(--francais); }
+
+.status-badge {
+    padding: 3px 12px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 600;
+}
+.status-scheduled   { background: rgba(52,152,219,0.12); color: #3498db; }
+.status-in_progress { background: rgba(46,204,113,0.12); color: #27ae60; }
+.status-pending     { background: rgba(243,156,18,0.12); color: var(--orange); }
+.status-completed   { background: rgba(46,204,113,0.12); color: #27ae60; }
+.status-cancelled   { background: rgba(149,165,166,0.2); color: #7f8c8d; }
+
+.course-details {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px; padding: 10px 12px; background: #fafbfc;
+    border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px;
+}
+.detail-item { display: flex; align-items: center; gap: 6px; color: var(--medium-gray); }
+.detail-item i { width: 18px; color: var(--civique); }
+.detail-item.francais i { color: var(--francais); }
+.detail-item a { color: var(--civique); text-decoration: none; word-break: break-all; }
+.detail-item a:hover { text-decoration: underline; }
+
+.course-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding-top: 10px; border-top: 1px solid #eef2f7;
+}
+.action-btn {
+    padding: 6px 14px; border: none; border-radius: 30px;
+    font-weight: 600; font-size: 0.78rem; cursor: pointer;
+    transition: var(--transition); display: inline-flex;
+    align-items: center; gap: 5px; white-space: nowrap;
+}
+.action-btn:hover { transform: translateY(-2px); filter: brightness(0.95); }
+.btn-start { background: var(--green); color: white; }
+.btn-end { background: var(--red); color: white; }
+.btn-edit { background: #3498db; color: white; }
+.btn-material { background: var(--purple); color: white; }
+.btn-cancel { background: #7f8c8d; color: white; }
+.btn-disabled {
+    background: #e0e0e0; color: #999; cursor: not-allowed;
+    padding: 6px 14px; border-radius: 30px;
+    font-weight: 600; font-size: 0.78rem;
+    display: inline-flex; align-items: center; gap: 5px;
+}
+
+/* ============ 空闲时间段 ============ */
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.slot-card {
+    border: 1px solid #eef2f7; border-radius: 8px;
+    padding: 12px 14px; background: white;
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 8px;
+    transition: var(--transition);
+}
+.slot-card:hover { border-color: var(--civique); box-shadow: 0 2px 8px rgba(0,64,128,0.06); }
+.slot-card.francais:hover { border-color: var(--francais); }
+.slot-time {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--dark-gray); font-weight: 500;
+}
+.slot-time i { color: var(--civique); }
+.slot-duration {
+    background: #e8f5e9; color: #2e7d32;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 0.68rem; font-weight: 600;
+}
+.slot-status { font-size: 0.78rem; font-weight: 500; }
+.slot-actions { display: flex; align-items: center; gap: 6px; }
+.slot-btn {
+    padding: 4px 12px; border: none; border-radius: 20px;
+    font-weight: 600; font-size: 0.72rem; cursor: pointer;
+    transition: var(--transition); display: inline-flex;
+    align-items: center; gap: 4px;
+}
+.slot-btn.delete { background: #fee; color: var(--red); }
+.slot-btn.delete:hover { background: #fdd; }
+.slot-btn.release { background: #e8f5e9; color: #2e7d32; }
+.slot-btn.release:hover { background: #d4edda; }
+
+/* ============ 日历（周视图） ============ */
+.calendar-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+}
+.cal-nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cal-nav-btn {
+    background: white; border: 2px solid #ddd; border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; font-weight: 600;
+    color: var(--civique); transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;
+}
+.cal-nav-btn:hover { background: var(--civique); color: white; border-color: var(--civique); }
+.cal-week-label {
+    font-family: 'Montserrat', sans-serif; font-weight: 700;
+    font-size: 1rem; color: var(--civique); text-align: center;
+}
+.cal-legend { display: flex; gap: 12px; font-size: 0.78rem; color: var(--medium-gray); flex-wrap: wrap; }
+.cal-legend-item { display: flex; align-items: center; gap: 5px; }
+.cal-legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+.week-view {
+    background: white; border-radius: var(--radius); padding: 14px;
+    box-shadow: var(--shadow); overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.cal-header-row {
+    display: grid; grid-template-columns: 60px repeat(7, minmax(110px, 1fr));
+    position: sticky; top: 0; z-index: 5;
+    background: white; border-bottom: 2px solid var(--civique);
+}
+.cal-header-row .cal-time-col { width: 60px; }
+.cal-day-header { padding: 10px 4px; text-align: center; border-left: 1px solid #eef2f7; }
+.cal-day-header.today { background: rgba(255,214,51,0.15); }
+.cal-day-name {
+    font-family: 'Montserrat', sans-serif; font-size: 0.75rem;
+    font-weight: 700; color: var(--medium-gray);
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.cal-day-date {
+    font-family: 'Montserrat', sans-serif; font-size: 1.2rem;
+    font-weight: 800; color: var(--civique); line-height: 1.2; margin-top: 2px;
+}
+.cal-day-header.today .cal-day-name { color: var(--orange); }
+
+.cal-body {
+    display: grid; grid-template-columns: 60px repeat(7, minmax(110px, 1fr));
+    position: relative; max-height: 660px;
+    overflow-y: auto; overflow-x: hidden;
+}
+.cal-body .cal-time-col {
+    width: 60px; position: sticky; left: 0; background: white; z-index: 3;
+}
+.cal-time-slot {
+    height: 60px; font-size: 0.72rem; color: var(--medium-gray);
+    text-align: right; padding-right: 8px;
+    border-top: 1px solid #eef2f7;
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    padding-top: 2px; box-sizing: border-box;
+}
+.cal-day-col {
+    position: relative; border-left: 1px solid #eef2f7; min-height: 100%;
+}
+.cal-hour-cell {
+    height: 60px; border-top: 1px solid #eef2f7;
+    box-sizing: border-box; cursor: pointer; transition: background 0.15s;
+}
+.cal-hour-cell:hover { background: rgba(0,64,128,0.04); }
+.cal-day-col.francais .cal-hour-cell:hover { background: rgba(230,126,34,0.06); }
+
+/* 日历卡片 */
+.cal-card {
+    position: absolute; left: 3px; right: 3px;
+    border-radius: 6px; padding: 4px 6px;
+    color: #fff; font-size: 0.72rem;
+    cursor: pointer; overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 2; box-sizing: border-box; line-height: 1.25;
+}
+.cal-card:hover { transform: scale(1.04); z-index: 10; box-shadow: 0 6px 14px rgba(0,0,0,0.22); }
+.cal-card.civique { background: linear-gradient(135deg, #004080, #0066cc); }
+.cal-card.francais { background: linear-gradient(135deg, #e67e22, #f39c12); }
+.cal-card.cancelled { background: linear-gradient(135deg, #95a5a6, #7f8c8d); opacity: 0.7; text-decoration: line-through; }
+.cal-card.completed { background: linear-gradient(135deg, #27ae60, #1e8449); }
+.cal-card.available {
+    background: linear-gradient(135deg, #95a5a6, #bdc3c7);
+    border: 1px dashed #fff; opacity: 0.85;
+}
+.cal-card.booked {
+    background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+    border: 1px solid #fff;
+}
+.cal-card-time { font-weight: 700; font-size: 0.68rem; opacity: 0.95; }
+.cal-card-title {
+    font-weight: 600; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.cal-card-sub {
+    font-size: 0.66rem; opacity: 0.9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 移动端列表（日历） */
+.cal-mobile-list { display: none; }
+
+/* ============ MODAL ============ */
+.modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-content {
+    background: white; border-radius: var(--radius); padding: 28px;
+    width: 100%; max-width: 520px; max-height: 90vh;
+    overflow-y: auto; animation: modalSlideIn 0.25s ease;
+}
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--civique-accent);
+}
+.modal-header h3 {
+    font-size: 1.15rem; color: var(--civique);
+    display: flex; align-items: center; gap: 8px;
+}
+.close-modal {
+    background: none; border: none; font-size: 1.5rem;
+    color: var(--medium-gray); cursor: pointer; transition: var(--transition);
+}
+.close-modal:hover { color: var(--red); transform: rotate(90deg); }
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+    display: block; font-weight: 600; font-size: 0.88rem;
+    color: var(--civique); margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid #e2e8f0; border-radius: 8px;
+    font-family: inherit; font-size: 0.92rem;
+    transition: var(--transition); background: white;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--civique);
+    box-shadow: 0 0 0 3px rgba(0,64,128,0.08);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+.form-actions {
+    display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 20px; padding-top: 14px;
+    border-top: 1px solid #eee;
+}
+.cancel-btn {
+    padding: 10px 22px; background: #eee; border: none;
+    border-radius: 8px; cursor: pointer; font-weight: 600;
+    transition: var(--transition);
+}
+.cancel-btn:hover { background: #ddd; }
+.save-btn {
+    padding: 10px 22px; background: var(--green); color: white;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 600; transition: var(--transition);
+}
+.save-btn:hover { background: #219653; transform: translateY(-2px); }
+.save-btn.danger { background: var(--red); }
+.save-btn.danger:hover { background: #c0392b; }
+
+/* 取消原因 */
+.cancel-reason-group { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.cancel-reason-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border: 2px solid #e2e8f0;
+    border-radius: 8px; cursor: pointer; transition: var(--transition);
+}
+.cancel-reason-option:hover { border-color: var(--civique); }
+.cancel-reason-option.selected {
+    border-color: var(--civique); background: rgba(0,64,128,0.04);
+}
+.cancel-reason-option i { width: 22px; color: var(--civique); }
+.cancel-reason-option span { flex: 1; font-size: 0.9rem; }
+.cancel-reason-option input[type="radio"] {
+    width: 18px; height: 18px; accent-color: var(--civique); cursor: pointer;
+}
+.custom-reason-input { margin-top: 10px; display: none; }
+.custom-reason-input.show { display: block; }
+
+/* 快捷时间按钮 */
+.quick-times { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.quick-time-btn {
+    padding: 5px 12px; border: 1px solid #e2e8f0;
+    border-radius: 20px; background: white; cursor: pointer;
+    font-size: 0.78rem; transition: var(--transition);
+}
+.quick-time-btn:hover {
+    background: var(--civique); color: white; border-color: var(--civique);
+}
+
+/* 详情网格 */
+.detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+}
+.detail-grid .detail-item-full { grid-column: 1 / -1; }
+.detail-grid .label {
+    font-weight: 600; color: var(--civique);
+    font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.5px; display: block; margin-bottom: 2px;
+}
+.detail-grid .value {
+    font-size: 0.92rem; color: var(--dark-gray);
+    word-break: break-word;
+}
+@media (max-width: 640px) {
+    .detail-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ Toast ============ */
+.toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 14px 24px; border-radius: 12px;
+    color: white; font-weight: 600; font-size: 0.9rem;
+    z-index: 4000; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    animation: toastIn 0.3s ease; max-width: 400px;
+}
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.toast-success { background: var(--green); }
+.toast-error { background: var(--red); }
+.toast-warning { background: var(--orange); }
+
+/* ============ Empty State ============ */
+.empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--medium-gray); font-size: 0.92rem;
+}
+.empty-state i {
+    font-size: 2.5rem; color: #ddd;
+    margin-bottom: 12px; display: block;
+}
+
+/* ============ Loading ============ */
+.loading-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px); z-index: 3000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: all 0.2s;
+}
+.loading-overlay.active { opacity: 1; visibility: visible; }
+.loading-box {
+    background: white; border-radius: 16px; padding: 30px 40px;
+    text-align: center; box-shadow: var(--shadow-lg);
+}
+.loading-spinner {
+    width: 48px; height: 48px; border: 4px solid #e0e0e0;
+    border-top-color: var(--civique); border-radius: 50%;
+    margin: 0 auto 15px; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--civique); font-weight: 600; font-size: 0.95rem; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 900px) {
+    .week-view { display: none !important; }
+    .cal-mobile-list { display: block; }
+}
+@media (min-width: 901px) {
+    .week-view { display: block; }
+    .cal-mobile-list { display: none !important; }
+}
+@media (max-width: 640px) {
+    .main-header h1 { font-size: 1.05rem; }
+    .admin-tab { padding: 10px 14px; font-size: 0.82rem; }
+    .stat-card .stat-number { font-size: 1.5rem; }
+    .section { padding: 14px; }
+    .modal-content { padding: 20px; }
+    .toast { bottom: 12px; right: 12px; left: 12px; max-width: none; font-size: 0.82rem; }
+}
+.hidden { display: none !important; }
+/* ============ MES ÉLÈVES / PLANIFICATION ============ */
+.admin-tab.active[data-cat="students"] { color: var(--green); border-bottom-color: var(--green); }
+.stu-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.stu-search {
+    flex: 1; min-width: 200px; padding: 10px 14px; border: 2px solid #e2e8f0;
+    border-radius: 8px; font-family: inherit; font-size: 0.92rem;
+}
+.stu-search:focus { outline: none; border-color: var(--green); }
+.stu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.stu-card {
+    border: 1px solid #e8ecf1; border-left: 4px solid var(--green); border-radius: var(--radius);
+    padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 8px;
+    transition: var(--transition);
+}
+.stu-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.stu-card h4 { font-size: 1.02rem; color: var(--dark-gray); display: flex; align-items: center; gap: 8px; }
+.stu-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.stu-badge {
+    font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    background: rgba(0,64,128,0.08); color: var(--civique);
+}
+.stu-badge.francais { background: rgba(230,126,34,0.12); color: var(--francais); }
+.stu-badge.credit { background: #eafaf1; color: var(--green); }
+.stu-meta { font-size: 0.82rem; color: var(--medium-gray); display: flex; flex-direction: column; gap: 3px; }
+.stu-meta i { width: 16px; color: var(--gray); }
+.stu-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.stu-btn {
+    padding: 7px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;
+    font-size: 0.8rem; color: white; display: inline-flex; align-items: center; gap: 6px;
+    transition: var(--transition);
+}
+.stu-btn:hover { transform: translateY(-2px); filter: brightness(0.95); }
+.stu-btn.profile { background: var(--civique); }
+.stu-btn.dash { background: var(--purple); }
+.stu-btn.plan { background: var(--green); }
+.modal-content.modal-lg { max-width: 780px; }
+.sp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (max-width: 600px) { .sp-grid { grid-template-columns: 1fr; } }
+.sp-item { background: var(--light-gray); border-radius: 8px; padding: 10px 14px; }
+.sp-item .label { font-size: 0.72rem; font-weight: 700; color: var(--medium-gray); text-transform: uppercase; }
+.sp-item .value { font-size: 0.92rem; margin-top: 3px; word-break: break-word; }
+.sp-lock { font-size: 0.72rem; color: var(--gray); margin-left: 4px; }
+.sp-last {
+    background: #fff9e6; border: 1px solid #ffe28a; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 16px; font-size: 0.9rem;
+}
+.sp-h { font-size: 0.95rem; color: var(--civique); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.hist-item {
+    border: 1px solid #eee; border-left: 4px solid var(--civique); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 0.86rem;
+}
+.hist-item.francais { border-left-color: var(--francais); }
+.hist-item.cancelled { opacity: 0.6; border-left-color: var(--gray); }
+.hist-item.mine { background: #f4fbf7; }
+.hist-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+.hist-sub { color: var(--medium-gray); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+.hist-comment { margin-top: 6px; font-style: italic; color: var(--purple); }
+.hist-me { background: var(--green); color: white; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+.mode-switch { display: flex; gap: 8px; }
+.mode-switch button {
+    flex: 1; padding: 10px; border: 2px solid #e2e8f0; background: white; border-radius: 8px;
+    cursor: pointer; font-weight: 600; transition: var(--transition);
+}
+.mode-switch button.active { border-color: var(--civique); background: rgba(0,64,128,0.06); color: var(--civique); }
+.stu-pick-list { max-height: 190px; overflow-y: auto; border: 2px solid #e2e8f0; border-radius: 8px; padding: 6px; }
+.stu-pick { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 0.88rem; }
+.stu-pick:hover { background: var(--light-gray); }
+.form-group .stu-pick input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--civique); }
+.stu-pick .cr { margin-left: auto; font-size: 0.76rem; color: var(--green); font-weight: 700; }
+.cf-note { font-size: 0.78rem; color: var(--medium-gray); background: #eef5ff; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }
+.cf-warn { font-size: 0.82rem; color: #c0392b; background: #fdecea; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; }
+.stu-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.stu-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stu-filter-label { font-size: 0.78rem; font-weight: 700; color: var(--medium-gray); min-width: 56px; text-transform: uppercase; }
+.stu-chip {
+    padding: 7px 14px; border: 2px solid #e2e8f0; background: white; border-radius: 20px;
+    cursor: pointer; font-weight: 600; font-size: 0.82rem; color: var(--medium-gray);
+    transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+}
+.stu-chip:hover { border-color: var(--green); color: var(--green); }
+.stu-chip.active { background: var(--green); border-color: var(--green); color: white; }
+.stu-chip .n { background: rgba(0,0,0,0.08); border-radius: 10px; padding: 0 7px; font-size: 0.74rem; }
+.stu-chip.active .n { background: rgba(255,255,255,0.3); }
+.stu-badge.active { background: #eafaf1; color: var(--green); }
+.stu-badge.finished { background: #eceff1; color: #607d8b; }
+/* ============ 手机端适配 ============ */
+.main-header .container, .section-header, .header-actions { min-width: 0; }
+.user-info #teacherName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+    .container { padding: 0 12px; }
+    main.container { padding-left: 12px !important; padding-right: 12px !important; }
+
+    /* 页头：标题一行，下面「返回 / 用户名 / 退出」一行 */
+    .main-header { padding: 12px 0; }
+    .main-header .container { gap: 8px; }
+    .header-actions { width: 100%; flex-wrap: nowrap; gap: 8px; }
+    .header-actions .user-info { flex: 1; min-width: 0; padding: 6px 12px; font-size: 0.82rem; }
+    .header-actions .user-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .back-btn, .logout-btn { padding: 8px 12px; flex-shrink: 0; }
+
+    /* 课程区标题栏：三个按钮不再挤出屏幕 */
+    .section-header > div[style*="display:flex"] { width: 100%; }
+    .section-header #addCourseBtn { flex: 1 0 100%; justify-content: center; }
+    .section-header .filter-btn-active, .section-header .filter-btn-inactive { flex: 1; padding: 8px 10px; }
+
+    .stu-toolbar { margin-bottom: 10px; }
+    .stu-filter-label { min-width: 100%; }
+    .stu-chip { padding: 6px 12px; }
+    .stu-actions .stu-btn { flex: 1; justify-content: center; }
+    .modal-content, .modal-content.modal-lg { padding: 16px; }
+    .modal-content .form-actions { flex-wrap: wrap; }
+    .modal-content .form-actions > * { flex: 1 1 auto; justify-content: center; }
+}
+@media (max-width: 420px) {
+    .back-btn .btn-label, .logout-btn .btn-label { display: none; }
+    .main-header h1 { font-size: 0.98rem; }
+}
+/* ============ 汉堡菜单（手机端） ============ */
+.menu-toggle { display: none; }
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        padding: 14px 16px; border: none; background: white; cursor: pointer;
+        font-family: inherit; font-weight: 700; font-size: 0.98rem; color: var(--dark-gray);
+    }
+    .menu-toggle .fa-bars { font-size: 1.15rem; color: var(--civique); }
+    .menu-toggle #menuCurrent { flex: 1; text-align: left; }
+    .menu-toggle .chev { font-size: 0.8rem; color: var(--medium-gray); transition: transform 0.2s; }
+    .admin-tabs.open .menu-toggle .chev { transform: rotate(180deg); }
+
+    .admin-tabs .container {
+        display: none; flex-direction: column; gap: 0; padding: 0; overflow: visible;
+        position: absolute; left: 0; right: 0; top: 100%; background: white;
+        border-top: 1px solid #eee; box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+    .admin-tabs.open .container { display: flex; }
+    .admin-tab {
+        width: 100%; justify-content: flex-start; padding: 15px 20px; font-size: 0.98rem;
+        border-radius: 0; border-bottom: none; border-left: 4px solid transparent;
+        border-top: 1px solid #f1f3f5;
+    }
+    .admin-tab.active { background: #f6f8fb; }
+    .admin-tab.active[data-cat="civique"] { border-left-color: var(--civique-accent); }
+    .admin-tab.active[data-cat="francais"] { border-left-color: var(--francais); }
+    .admin-tab.active[data-cat="calendar"] { border-left-color: var(--purple); }
+    .admin-tab.active[data-cat="students"] { border-left-color: var(--green); }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="main-header" id="mainHeader">
+<div class="container">
+<h1><i class="fas fa-chalkboard-user"></i> <span id="headerTitle">Espace Intervenant</span></h1>
+<div class="header-actions">
+<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i><span class="btn-label"> Retour</span></button>
+<div class="user-info"><i class="fas fa-user-circle"></i> <span id="teacherName">Chargement...</span></div>
+<button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span class="btn-label"> Déconnexion</span></button>
+</div>
+</div>
+</header>
+
+<!-- ============ TABS ============ -->
+<nav class="admin-tabs" id="tabsNav" style="display:none;">
+<button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+<i class="fas fa-bars"></i> <span id="menuCurrent">Menu</span> <i class="fas fa-chevron-down chev"></i>
+</button>
+<div class="container">
+<button class="admin-tab active" data-cat="civique" id="tabCivique">
+<i class="fas fa-graduation-cap"></i> <span class="tab-label">📘 Civique</span>
+</button>
+<button class="admin-tab" data-cat="francais" id="tabFrancais">
+<i class="fas fa-language"></i> <span class="tab-label">🇫🇷 Français</span>
+</button>
+<button class="admin-tab" data-cat="calendar" id="tabCalendar">
+<i class="fas fa-calendar-alt"></i> <span class="tab-label">📅 Calendrier</span>
+</button>
+<button class="admin-tab" data-cat="students" id="tabStudents">
+<i class="fas fa-user-graduate"></i> <span class="tab-label">👨‍🎓 Mes élèves</span>
+</button>
+</div>
+</nav>
+
+<!-- ============ CONTENT ============ -->
+<main class="container" style="padding: 20px 20px 60px;">
+
+<!-- ===== TAB: CIVIQUE / FRANCAIS ===== -->
+<div id="tabContent-cat">
+
+<!-- STATS -->
+<div class="stats-grid" id="statsGrid">
+<div class="stat-card" id="statCard1">
+<div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+<div class="stat-number" id="statUpcoming">0</div>
+<div class="stat-label">📅 À venir</div>
+</div>
+<div class="stat-card" id="statCard2">
+<div class="stat-icon"><i class="fas fa-users"></i></div>
+<div class="stat-number" id="statStudents">0</div>
+<div class="stat-label">👨‍🎓 Élèves</div>
+</div>
+<div class="stat-card" id="statCard3">
+<div class="stat-icon"><i class="fas fa-star"></i></div>
+<div class="stat-number" id="statRating">0</div>
+<div class="stat-label">⭐ Note moyenne</div>
+</div>
+<div class="stat-card" id="statCard4">
+<div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+<div class="stat-number" id="statCompleted">0</div>
+<div class="stat-label">✅ Terminés</div>
+</div>
+</div>
+
+<!-- 空闲时间段 -->
+<div class="section" id="availSection">
+<div class="section-header" id="availHeader">
+<h3><i class="fas fa-clock"></i> 📅 Mes disponibilités</h3>
+<button class="add-btn" id="addAvailBtn"><i class="fas fa-plus"></i> Ajouter un créneau</button>
+</div>
+<div id="availList"><div class="empty-state">Chargement...</div></div>
+</div>
+
+<!-- 课程列表 -->
+<div class="section" id="coursesSection">
+<div class="section-header" id="coursesHeader">
+<h3><i class="fas fa-calendar-day"></i> Mes cours</h3>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button class="add-btn" id="addCourseBtn"><i class="fas fa-calendar-plus"></i> Planifier un cours</button>
+<button class="filter-btn-active" id="showUpcomingBtn">📅 À venir</button>
+<button class="filter-btn-inactive" id="showPastBtn">📜 Terminés</button>
+</div>
+</div>
+<div id="coursesList"><div class="empty-state">Chargement...</div></div>
+</div>
+
+</div><!-- /tabContent-cat -->
+
+<!-- ===== TAB: CALENDAR ===== -->
+<div id="tabContent-calendar" class="hidden">
+<div class="section">
+<div class="section-header" style="border-bottom-color: var(--purple);">
+<h3 style="color: var(--purple);"><i class="fas fa-calendar-alt"></i> Calendrier hebdomadaire</h3>
+<div class="cal-legend">
+<div class="cal-legend-item"><span class="cal-legend-dot" style="background:#004080;"></span> Civique</div>
+<div class="cal-legend-item"><span class="cal-legend-dot" style="background:#e67e22;"></span> Français</div>
+<div class="cal-legend-item"><span class="cal-legend-dot" style="background:#95a5a6;"></span> Disponibilité</div>
+</div>
+</div>
+
+<div class="calendar-toolbar">
+<div class="cal-nav-group">
+<button class="cal-nav-btn" id="calPrevBtn"><i class="fas fa-chevron-left"></i> Semaine préc.</button>
+<button class="cal-nav-btn" id="calTodayBtn"><i class="fas fa-calendar-day"></i> Aujourd'hui</button>
+<button class="cal-nav-btn" id="calNextBtn">Semaine suiv. <i class="fas fa-chevron-right"></i></button>
+</div>
+<div class="cal-week-label" id="calWeekLabel">—</div>
+</div>
+
+<!-- 桌面端：周视图 -->
+<div class="week-view" id="weekView">
+<div class="empty-state">Chargement...</div>
+</div>
+
+<!-- 移动端：列表 -->
+<div class="cal-mobile-list" id="calMobileList">
+<div class="empty-state">Chargement...</div>
+</div>
+
+</div>
+</div><!-- /tabContent-calendar -->
+
+<!-- ===== TAB: MES ÉLÈVES ===== -->
+<div id="tabContent-students" class="hidden">
+<div class="section">
+<div class="section-header" style="border-bottom-color: var(--green);">
+<h3 style="color: var(--green);"><i class="fas fa-user-graduate"></i> Mes élèves <span id="studentsCount" class="date-count" style="margin-left:6px;">0</span></h3>
+</div>
+<div class="stu-toolbar">
+<input type="text" class="stu-search" id="studentSearch" placeholder="🔍 Rechercher un élève...">
+</div>
+<div class="stu-filters" id="studentFilters"></div>
+<div id="studentsList"><div class="empty-state">Chargement...</div></div>
+</div>
+</div><!-- /tabContent-students -->
+
+</main>
+
+<!-- ============ MODAL: EDIT COURSE ============ -->
+<div class="modal" id="editModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3><i class="fas fa-edit"></i> Modifier le cours</h3>
+<button class="close-modal" data-close="editModal">&times;</button>
+</div>
+<form id="editForm">
+<input type="hidden" id="editCourseId">
+<div class="form-group">
+<label><i class="fas fa-map-marker-alt"></i> Lieu</label>
+<input type="text" id="editLocation" placeholder="Salle, adresse...">
+</div>
+<div class="form-group">
+<label><i class="fas fa-video"></i> Lien Google Meet</label>
+<input type="url" id="editMeetingLink" placeholder="https://meet.google.com/...">
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="editModal">Annuler</button>
+<button type="submit" class="save-btn"><i class="fas fa-save"></i> Enregistrer</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- ============ MODAL: MATERIAL ============ -->
+<div class="modal" id="materialModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3><i class="fas fa-paperclip"></i> Partager un support</h3>
+<button class="close-modal" data-close="materialModal">&times;</button>
+</div>
+<form id="materialForm">
+<input type="hidden" id="materialCourseId">
+<div class="form-group">
+<label><i class="fas fa-link"></i> Lien du support</label>
+<input type="url" id="materialLink" placeholder="https://...">
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="materialModal">Annuler</button>
+<button type="submit" class="save-btn"><i class="fas fa-save"></i> Enregistrer</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- ============ MODAL: TEACHER COMMENT ============ -->
+<div class="modal" id="commentModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 id="commentModalTitle"><i class="fas fa-comment"></i> Commentaire</h3>
+<button class="close-modal" data-close="commentModal">&times;</button>
+</div>
+<form id="commentForm">
+<input type="hidden" id="commentCourseId">
+<input type="hidden" id="commentStudentId">
+<div class="form-group">
+<label><i class="fas fa-comment"></i> Commentaire</label>
+<textarea id="commentText" rows="5" placeholder="Appréciation, points à améliorer..."></textarea>
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="commentModal">Annuler</button>
+<button type="submit" class="save-btn"><i class="fas fa-save"></i> Enregistrer</button>
+</div>
+</form>
+</div>
+</div>
+<!-- ============ MODAL: CANCEL COURSE ============ -->
+<div class="modal" id="cancelModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3><i class="fas fa-ban"></i> Annuler le cours</h3>
+<button class="close-modal" data-close="cancelModal">&times;</button>
+</div>
+<div id="cancelInfo" style="padding:12px; background:#f5f5f5; border-radius:8px; margin-bottom:16px; font-size:0.88rem;">
+<p style="margin-bottom:4px;"><strong>📚 Cours:</strong> <span id="cancelCourseType">-</span></p>
+<p style="margin-bottom:4px;"><strong>👨‍🎓 Élève:</strong> <span id="cancelStudentName">-</span></p>
+<p><strong>📅 Date:</strong> <span id="cancelCourseDate">-</span></p>
+</div>
+<div class="form-group">
+<label>Motif d'annulation</label>
+<div class="cancel-reason-group">
+<label class="cancel-reason-option" data-reason="student_leave">
+<i class="fas fa-user-graduate"></i>
+<span>📖 学生请假</span>
+<input type="radio" name="cancelReason" value="学生请假">
+</label>
+<label class="cancel-reason-option" data-reason="teacher_busy">
+<i class="fas fa-chalkboard-user"></i>
+<span>👨‍🏫 老师有事</span>
+<input type="radio" name="cancelReason" value="老师有事">
+</label>
+<label class="cancel-reason-option" data-reason="student_absent">
+<i class="fas fa-user-slash"></i>
+<span>❌ 学生缺席</span>
+<input type="radio" name="cancelReason" value="学生缺席">
+</label>
+<label class="cancel-reason-option" data-reason="other">
+<i class="fas fa-ellipsis-h"></i>
+<span>📝 其他</span>
+<input type="radio" name="cancelReason" value="其他">
+</label>
+</div>
+<div class="custom-reason-input" id="customReasonContainer">
+<input type="text" id="customReason" placeholder="Précisez le motif...">
+</div>
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="cancelModal">Annuler</button>
+<button type="button" class="save-btn danger" id="confirmCancelBtn">Confirmer l'annulation</button>
+</div>
+</div>
+</div>
+
+<!-- ============ MODAL: ADD AVAILABILITY ============ -->
+<div class="modal" id="availModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3><i class="fas fa-plus-circle"></i> Ajouter un créneau</h3>
+<button class="close-modal" data-close="availModal">&times;</button>
+</div>
+<form id="availForm">
+<div class="form-group">
+<label><i class="fas fa-calendar-day"></i> Date</label>
+<input type="date" id="availDate" required>
+</div>
+<div class="form-group">
+<label><i class="fas fa-clock"></i> Heure de début</label>
+<input type="time" id="availStart" required>
+<div class="quick-times">
+<button type="button" class="quick-time-btn" data-time="08:00">08:00</button>
+<button type="button" class="quick-time-btn" data-time="09:00">09:00</button>
+<button type="button" class="quick-time-btn" data-time="10:00">10:00</button>
+<button type="button" class="quick-time-btn" data-time="11:00">11:00</button>
+<button type="button" class="quick-time-btn" data-time="14:00">14:00</button>
+<button type="button" class="quick-time-btn" data-time="15:00">15:00</button>
+<button type="button" class="quick-time-btn" data-time="16:00">16:00</button>
+<button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+<button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
+<button type="button" class="quick-time-btn" data-time="19:00">19:00</button>
+</div>
+</div>
+<div class="form-group">
+<label><i class="fas fa-hourglass-half"></i> Durée</label>
+<select id="availDuration">
+<option value="1">1 heure</option>
+<option value="2" selected>2 heures</option>
+<option value="3">3 heures</option>
+<option value="4">4 heures</option>
+</select>
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="availModal">Annuler</button>
+<button type="submit" class="save-btn"><i class="fas fa-plus"></i> Ajouter</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- ============ MODAL: COURSE DETAIL (只读) ============ -->
+<div class="modal" id="courseDetailModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 id="cdTitle"><i class="fas fa-info-circle"></i> Détails du cours</h3>
+<button class="close-modal" data-close="courseDetailModal">&times;</button>
+</div>
+<div id="cdBody"></div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="courseDetailModal">Fermer</button>
+<button type="button" class="save-btn" id="cdEditBtn" style="display:none;"><i class="fas fa-edit"></i> Modifier</button>
+</div>
+</div>
+</div>
+
+<!-- ============ MODAL: PROFIL ÉLÈVE ============ -->
+<div class="modal" id="studentProfileModal">
+<div class="modal-content modal-lg">
+<div class="modal-header">
+<h3 id="spTitle"><i class="fas fa-user-graduate"></i> Élève</h3>
+<button class="close-modal" data-close="studentProfileModal">&times;</button>
+</div>
+<div id="spBody"></div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="studentProfileModal">Fermer</button>
+<button type="button" class="stu-btn dash" id="spDashBtn"><i class="fas fa-chart-line"></i> Dashboard / Erreurs</button>
+<button type="button" class="stu-btn plan" id="spPlanBtn"><i class="fas fa-calendar-plus"></i> Planifier un cours</button>
+</div>
+</div>
+</div>
+
+<!-- ============ MODAL: PLANIFIER / MODIFIER UN COURS ============ -->
+<div class="modal" id="courseFormModal">
+<div class="modal-content modal-lg">
+<div class="modal-header">
+<h3 id="cfTitle"><i class="fas fa-calendar-plus"></i> Planifier un cours</h3>
+<button class="close-modal" data-close="courseFormModal">&times;</button>
+</div>
+<form id="courseForm">
+<input type="hidden" id="cfCourseId">
+<div class="cf-note"><i class="fas fa-info-circle"></i> Les heures sont déduites automatiquement du solde de l'élève. Vous ne pouvez pas modifier ce solde, et ne pouvez planifier que vos propres cours.</div>
+<div class="form-row">
+<div class="form-group">
+<label><i class="fas fa-book"></i> Matière</label>
+<select id="cfCategory"></select>
+</div>
+<div class="form-group">
+<label><i class="fas fa-tag"></i> Type de cours *</label>
+<select id="cfType" required></select>
+</div>
+</div>
+<div class="form-group">
+<label><i class="fas fa-users"></i> Mode</label>
+<div class="mode-switch">
+<button type="button" data-mode="solo" class="active"><i class="fas fa-user"></i> Individuel</button>
+<button type="button" data-mode="group"><i class="fas fa-users"></i> Groupe</button>
+</div>
+</div>
+<div class="form-group" id="cfSoloWrap">
+<label><i class="fas fa-user-graduate"></i> Élève *</label>
+<select id="cfStudentSolo"></select>
+</div>
+<div class="form-group hidden" id="cfGroupWrap">
+<label><i class="fas fa-user-graduate"></i> Élèves * <span id="cfSelCount" style="font-weight:400; color:var(--medium-gray);"></span></label>
+<input type="text" id="cfGroupSearch" placeholder="🔍 Rechercher..." style="margin-bottom:8px;">
+<div class="stu-pick-list" id="cfGroupList"></div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label><i class="fas fa-calendar-day"></i> Date et heure *</label>
+<input type="datetime-local" id="cfStart" required>
+</div>
+<div class="form-group">
+<label><i class="fas fa-hourglass-half"></i> Durée (h)</label>
+<input type="number" id="cfDuration" value="2" step="0.5" min="0.5" max="8">
+</div>
+</div>
+<div class="form-group">
+<label><i class="fas fa-video"></i> Lien Google Meet *</label>
+<input type="url" id="cfMeeting" placeholder="https://meet.google.com/...">
+</div>
+<div class="form-group">
+<label><i class="fas fa-map-marker-alt"></i> Lieu</label>
+<input type="text" id="cfLocation" placeholder="Salle, adresse...">
+</div>
+<div class="form-group">
+<label><i class="fas fa-paperclip"></i> Lien du support</label>
+<input type="url" id="cfMaterial" placeholder="https://...">
+</div>
+<div class="form-group">
+<label><i class="fas fa-sticky-note"></i> Notes</label>
+<textarea id="cfNotes" rows="2"></textarea>
+</div>
+<div class="cf-warn hidden" id="cfWarn"></div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" data-close="courseFormModal">Annuler</button>
+<button type="submit" class="save-btn" id="cfSubmitBtn"><i class="fas fa-save"></i> Enregistrer</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- ============ LOADING + TOAST ============ -->
+<div class="loading-overlay" id="loadingOverlay">
+<div class="loading-box">
+<div class="loading-spinner"></div>
+<div class="loading-text">Chargement...</div>
+</div>
+</div>
+<div id="toastContainer"></div>
+
+
+<script>
+// ============================================================
+// 全局状态
+// ============================================================
+let teacher = null;                  // { id, name, modules, ... }
+let allCourses = [];                 // 全部课程（公民 + 法语）
+let allAvailabilities = [];          // 全部空闲时间段
+let currentCat = 'civique';          // 'civique' | 'francais' | 'calendar'
+
+let showUpcoming = true;             // 课程筛选
+let pendingCancelId = null;
+let calendarWeekStart = getMonday(new Date());
+
+// ============================================================
+// 工具函数
+// ============================================================
+function escapeHtml(s) {
+    if (!s) return '';
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-' + type;
+    const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle' };
+    toast.innerHTML = '<i class="fas ' + (icons[type] || icons.success) + '"></i> ' + escapeHtml(msg);
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+}
+
+function showLoading() {
+    const el = document.getElementById('loadingOverlay');
+    if (el) el.classList.add('active');
+}
+function hideLoading() {
+    const el = document.getElementById('loadingOverlay');
+    if (el) el.classList.remove('active');
+}
+
+function closeAllModals() {
+    document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+}
+
+function getMonday(d) {
+    const date = new Date(d);
+    const day = date.getDay();
+    const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(date.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+}
+
+function formatDateLong(dateStr) {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatDateTime(dateStr) {
+    if (!dateStr) return '-';
+    return dateStr.replace('T', ' ').substring(0, 16);
+}
+
+function formatDateShort(dateStr) {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleDateString('fr-FR');
+}
+
+function formatTimeShort(dateStr) {
+    if (!dateStr) return '-';
+    if (dateStr.includes('T')) {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '-';
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    const parts = dateStr.split(' ');
+    if (parts.length === 2) {
+        const t = parts[1].split(':');
+        return t[0] + ':' + t[1];
+    }
+    return dateStr.substring(11, 16);
+}
+
+function formatTimeRange(startTime, duration) {
+    const start = new Date(startTime);
+    const end = new Date(start.getTime() + (duration || 2) * 3600000);
+    const fmt = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return fmt(start) + ' - ' + fmt(end);
+}
+
+function formatLocalDateTime(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+
+function getCourseTypeText(category, code) {
+    if (category === 'francais') {
+        const map = {
+            'beginner': '🌱 Débutant',
+            'intermediate': '📈 Intermédiaire',
+            'advanced': '🎯 Avancé',
+            'business': '💼 Affaires',
+            'delf': '📝 DELF',
+            'dalf': '📝 DALF',
+            'tcf': '📝 TCF',
+            'tcf_irn': '📝 TCF IRN'
+        };
+        return map[code] || code || '—';
+    }
+    // civique
+    const map = {
+        'ec': '1️⃣ 公民考试',
+        'ec110': '📚 十年卡全能班',
+        'ec14': '🎫 四年卡全能班',
+        'ec1f': '🛂 入籍全能班',
+        'ec210': '📚 十年卡速成',
+        'ec24': '🎫 四年卡速成',
+        'ec2f': '🛂 入籍速成',
+        'ec310': '📚 十年卡自选',
+        'ec34': '🎫 四年卡自选',
+        'ec3f': '🛂 入籍自选',
+        'ex4': '📝 四年卡模拟考试',
+        'ex10': '📝 十年卡模拟考试',
+        'exf': '📝 入籍模拟考试'
+    };
+    return map[code] || code || '—';
+}
+
+function isMoreThan24h(dateStr) {
+    return (new Date(dateStr) - new Date()) / 3600000 >= 24;
+}
+
+function renderStars(rating) {
+    if (!rating) return '';
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+        html += `<i class="fas fa-star" style="color: ${i <= rating ? '#f1c40f' : '#ddd'}; font-size:0.75rem;"></i>`;
+    }
+    return html + ` <span style="font-size:0.78rem; color:#666;">${rating}/5</span>`;
+}
+
+// ============================================================
+// Token 解析
+// ============================================================
+function getTeacherFromToken() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (!token) return null;
+    try {
+        return JSON.parse(decodeURIComponent(atob(token)));
+    } catch (e) {
+        console.error('Token 解析失败:', e);
+        return null;
+    }
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+async function init() {
+    const tokenData = getTeacherFromToken();
+    if (!tokenData) {
+        showToast('Token manquant', 'error');
+        setTimeout(() => window.location.href = '/', 2000);
+        return;
+    }
+
+    if (tokenData.role !== 'teacher') {
+        showToast('Accès refusé (non intervenant)', 'error');
+        setTimeout(() => window.location.href = '/', 2000);
+        return;
+    }
+
+    // 从数据库拿完整 teacher 信息（modules）
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { data: fullTeacher, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', tokenData.userId)
+            .single();
+
+        if (error || !fullTeacher) throw new Error('Utilisateur introuvable');
+
+        teacher = fullTeacher;
+        document.getElementById('teacherName').textContent = teacher.name || 'Enseignant';
+
+        // 根据 modules 显示 Tab
+        const modules = teacher.modules || [];
+        const hasCivique = modules.includes('civique');
+        const hasFrancais = modules.includes('francais');
+
+        if (!hasCivique && !hasFrancais) {
+            showToast('Aucun module assigné, contactez l\'administrateur', 'error');
+            return;
+        }
+
+        document.getElementById('tabsNav').style.display = 'block';
+        if (!hasCivique) document.getElementById('tabCivique').classList.add('hidden');
+        if (!hasFrancais) document.getElementById('tabFrancais').classList.add('hidden');
+
+        // 默认 Tab
+        currentCat = hasCivique ? 'civique' : 'francais';
+        applyTabStyles();
+
+        // 绑定事件
+        bindEvents();
+
+        // 加载数据
+        await loadAllData();
+        subscribeToTeacherCourses();
+
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+        setTimeout(() => window.location.href = '/', 2000);
+    }
+}
+
+// ============================================================
+// 数据加载
+// ============================================================
+async function loadAllData() {
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+
+        // 1. 拿该老师的所有课程
+        const coursesRes = await supabase
+            .from('courses_v2')
+            .select('*')
+            .eq('teacher_id', teacher.id)
+            .order('start_time', { ascending: true });
+
+        if (coursesRes.error) throw coursesRes.error;
+        const rawCourses = coursesRes.data || [];
+
+        // 2. 拿所有相关学生 id（单人课 student_id + 小组课 course_students）
+        const courseIds = rawCourses.map(c => c.id);
+        const studentIds = new Set();
+        rawCourses.forEach(c => { if (c.student_id) studentIds.add(c.student_id); });
+
+        const csMap = {};              // { courseId: [studentId, ...] }
+        const confirmedMap = {};       // { courseId: { studentId: true/false } }
+        const commentMap = {};         // 老师给学生的评语
+        const ratingMap = {};          // 学生给老师的评分
+        const ratingCommentMap = {};   // 学生给老师的评论
+        if (courseIds.length > 0) {
+            const csRes = await supabase
+                .from('course_students')
+                .select('course_id, student_id, confirmed, teacher_comment, student_rating, student_comment')
+                .in('course_id', courseIds);
+            (csRes.data || []).forEach(cs => {
+                if (!csMap[cs.course_id]) csMap[cs.course_id] = [];
+                csMap[cs.course_id].push(cs.student_id);
+                studentIds.add(cs.student_id);
+
+                if (!confirmedMap[cs.course_id]) confirmedMap[cs.course_id] = {};
+                confirmedMap[cs.course_id][cs.student_id] = cs.confirmed === true;
+
+                if (!commentMap[cs.course_id]) commentMap[cs.course_id] = {};
+                commentMap[cs.course_id][cs.student_id] = cs.teacher_comment || '';
+
+                if (!ratingMap[cs.course_id]) ratingMap[cs.course_id] = {};
+                ratingMap[cs.course_id][cs.student_id] = cs.student_rating || 0;
+
+                if (!ratingCommentMap[cs.course_id]) ratingCommentMap[cs.course_id] = {};
+                ratingCommentMap[cs.course_id][cs.student_id] = cs.student_comment || '';
+            });
+        }
+
+        // 3. 拿所有学生姓名
+        const usersMap = {};
+        if (studentIds.size > 0) {
+            const usersRes = await supabase
+                .from('users')
+                .select('id, name')
+                .in('id', Array.from(studentIds));
+            (usersRes.data || []).forEach(u => { usersMap[u.id] = u; });
+        }
+
+        // 4. 挂到每门课上
+        allCourses = rawCourses.map(c => {
+            c.students = [];
+            if (c.student_id && usersMap[c.student_id]) {
+                c.students.push({ ...usersMap[c.student_id] });
+            }
+            (csMap[c.id] || []).forEach(sid => {
+                if (usersMap[sid] && !c.students.find(s => s.id === sid)) {
+                    c.students.push({ ...usersMap[sid] });
+                }
+            });
+            c.student = c.students[0] || null;
+
+            const cm = confirmedMap[c.id] || {};
+            const com = commentMap[c.id] || {};
+            const rat = ratingMap[c.id] || {};
+            const ratCom = ratingCommentMap[c.id] || {};
+            const isGroup = c.course_mode === 'group';
+
+            c.students.forEach(s => {
+                if (isGroup) {
+                    s.confirmed       = cm[s.id] === true;
+                    s.teacher_comment = com[s.id] || '';
+                    s.student_rating  = rat[s.id] || 0;
+                    s.student_comment = ratCom[s.id] || '';
+                } else {
+                    s.confirmed       = c.student_confirmed === true;
+                    s.teacher_comment = c.teacher_comment || '';
+                    s.student_rating  = c.student_rating || 0;
+                    s.student_comment = c.student_comment || '';
+                }
+            });
+
+            c.confirmedCount = c.students.filter(s => s.confirmed).length;
+            c.totalStudents = c.students.length;
+
+            return c;
+        });
+
+        // 5. 拿空闲时间段
+        const availRes = await supabase
+            .from('teacher_availabilities')
+            .select('*')
+            .eq('teacher_id', teacher.id)
+            .gte('end_time', new Date().toISOString())   // 🔥 只看未结束的
+            .order('start_time', { ascending: true });
+
+        allAvailabilities = availRes.data || [];
+
+        // 学生资料（姓名/邮箱/课时等，只读）
+        const myStudentIds = new Set();
+        allCourses.forEach(c => (c.students || []).forEach(st => myStudentIds.add(st.id)));
+        await loadStudentInfo(Array.from(myStudentIds));
+
+        renderStats();
+        renderCourses();
+        renderAvailabilities();
+        renderCalendar();
+        renderStudents();
+
+    } catch (err) {
+        console.error('加载失败:', err);
+        showToast('Erreur de chargement: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+function getCurrentCourses() {
+    if (currentCat === 'calendar') return allCourses;
+    return allCourses.filter(c => c.category === currentCat);
+}
+
+// ============================================================
+// Stats
+// ============================================================
+function renderStats() {
+    const courses = allCourses.filter(c => c.category === currentCat);
+    const now = new Date();
+
+    const upcoming = courses.filter(c =>
+        c.status !== 'completed' && c.status !== 'cancelled' &&
+        new Date(c.start_time) > now
+    ).length;
+
+    // 统计所有学生（单人 + 小组）
+    const studentIds = new Set();
+    courses.forEach(c => {
+        (c.students || []).forEach(s => studentIds.add(s.id));
+    });
+
+    // 平均分：小组课按学生算，单人课按课程算
+    let ratingSum = 0, ratingCount = 0;
+    courses.forEach(c => {
+        if (c.course_mode === 'group') {
+            (c.students || []).forEach(s => {
+                if (s.student_rating) {
+                    ratingSum += s.student_rating;
+                    ratingCount++;
+                }
+            });
+        } else {
+            if (c.student_rating) {
+                ratingSum += c.student_rating;
+                ratingCount++;
+            }
+        }
+    });
+    const avg = ratingCount > 0 ? (ratingSum / ratingCount).toFixed(1) : '0';
+
+    const completed = courses.filter(c => c.status === 'completed').length;
+
+    document.getElementById('statUpcoming').textContent = upcoming;
+    document.getElementById('statStudents').textContent = studentIds.size;
+    document.getElementById('statRating').textContent = avg;
+    document.getElementById('statCompleted').textContent = completed;
+}
+// ============================================================
+// 渲染课程列表
+// ============================================================
+function renderCourses() {
+    const container = document.getElementById('coursesList');
+    if (!container) return;
+    const courses = getCurrentCourses();
+
+    let filtered;
+    if (showUpcoming) {
+        filtered = courses.filter(c => c.status !== 'completed' && c.status !== 'cancelled');
+    } else {
+        filtered = courses.filter(c => c.status === 'completed' || c.status === 'cancelled');
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <p>${showUpcoming ? 'Aucun cours à venir' : 'Aucun cours terminé'}</p>
+        </div>`;
+        return;
+    }
+
+    // 按日期分组
+    const byDate = {};
+    filtered.forEach(c => {
+        const key = c.start_time.split('T')[0];
+        if (!byDate[key]) byDate[key] = [];
+        byDate[key].push(c);
+    });
+
+    const sortedDates = Object.keys(byDate).sort();
+    let html = '';
+    let idx = 0;
+    const isFr = currentCat === 'francais';
+
+    sortedDates.forEach(dateKey => {
+        const dayCourses = byDate[dateKey];
+        const gid = `course_date_${idx}`;
+        const isOpen = idx === 0;
+
+        html += `<div class="date-group">
+            <div class="date-group-header ${isFr ? 'francais' : ''}" onclick="toggleDateGroup('${gid}')">
+                <i class="fas fa-chevron-right toggle-icon ${isOpen ? '' : 'collapsed'}" id="${gid}_icon"></i>
+                <i class="fas fa-calendar-day" style="color: var(--${isFr ? 'francais' : 'civique'});"></i>
+                <span class="date-label">${formatDateLong(dateKey)}</span>
+                <span class="date-count">${dayCourses.length}</span>
+            </div>
+            <div class="date-group-body ${isOpen ? '' : 'collapsed'}" id="${gid}_body">`;
+
+        dayCourses.forEach(c => {
+            html += renderCourseCard(c);
+        });
+
+        html += `</div></div>`;
+        idx++;
+    });
+
+    container.innerHTML = html;
+}
+
+function renderCourseCard(c) {
+    const now = new Date();
+    const start = new Date(c.start_time);
+    const end = new Date(start.getTime() + (c.duration || 2) * 3600000);
+    const isNow = start <= now && end >= now;
+    const isExpired = now > end;
+    const isCancelled = c.status === 'cancelled';
+    const isCompleted = c.status === 'completed';
+    const isStarted = c.teacher_started;
+    const isStudentConfirmed = c.student_confirmed;
+
+    const isFr = c.category === 'francais';
+    const typeText = getCourseTypeText(c.category, c.course_type);
+    const timeRange = formatTimeRange(c.start_time, c.duration);
+    const studentName = (c.students || []).map(s => s.name).join(', ') || 'N/A';
+
+    // 状态
+    let statusText, statusClass;
+    if (isCancelled) { statusText = '❌ Annulé'; statusClass = 'status-cancelled'; }
+    else if (isCompleted) { statusText = '✅ Terminé'; statusClass = 'status-completed'; }
+    else if (isStarted && isStudentConfirmed && isNow) { statusText = '🔄 En cours'; statusClass = 'status-in_progress'; }
+    else if (isStarted && !isStudentConfirmed && isNow) { statusText = '⏳ Attente élève'; statusClass = 'status-pending'; }
+    else if (start > now) { statusText = '📅 Planifié'; statusClass = 'status-scheduled'; }
+    else if (isExpired && !isStarted) { statusText = '⏰ Délai dépassé'; statusClass = 'status-cancelled'; }
+    else { statusText = '📅 Planifié'; statusClass = 'status-scheduled'; }
+
+    // 左边框
+    let borderColor = isFr ? '#e67e22' : '#3498db';
+    if (isCancelled) borderColor = '#7f8c8d';
+    else if (isCompleted) borderColor = '#2ecc71';
+    else if (isStarted) borderColor = '#f39c12';
+
+    // 按钮构建
+    let actions = '';
+
+    // 0. 修改课程（时间/学生/时长…，仅限自己未开始的课，会自动调整课时）
+    if (!isCancelled && !isCompleted && !isStarted && c.status === 'scheduled' && !isExpired) {
+        actions += `<button class="action-btn btn-edit" onclick="openCourseForm('${c.id}')"><i class="fas fa-pen"></i> Modifier</button>`;
+    }
+
+    // 1. 编辑地点/Meet
+    if (!isCancelled && !isCompleted) {
+        actions += `<button class="action-btn btn-edit" onclick="openEditModal('${c.id}')"><i class="fas fa-map-marker-alt"></i> Lieu / Meet</button>`;
+    }
+
+    // 2. 开始
+    if (!isCancelled && !isStarted && !isCompleted && !isExpired) {
+        actions += `<button class="action-btn btn-start" style="padding:8px 24px; font-size:0.95rem;" onclick="startCourse('${c.id}')"><i class="fas fa-play"></i> Démarrer</button>`;
+    }
+
+    // 3. 重新加入
+    if (!isCancelled && isStarted && !isCompleted) {
+        if (c.meeting_link) {
+            actions += `<button class="action-btn" style="background:#9C27B0;color:white;padding:8px 20px;" onclick="rejoinMeeting('${escapeHtml(c.meeting_link)}')"><i class="fas fa-redo"></i> Rejoindre</button>`;
+        } else {
+            actions += `<span class="btn-disabled"><i class="fas fa-exclamation-triangle"></i> Pas de lien</span>`;
+        }
+    }
+
+    // 4. 取消（>24h）
+    if (!isCancelled && !isStarted && c.status === 'scheduled' && isMoreThan24h(c.start_time)) {
+        actions += `<button class="action-btn btn-cancel" onclick="openCancelModal('${c.id}')"><i class="fas fa-ban"></i> Annuler</button>`;
+    }
+
+    // 5. 结束
+    if (!isCancelled && isStarted && !isCompleted) {
+        actions += `<button class="action-btn btn-end" onclick="endCourse('${c.id}')"><i class="fas fa-stop"></i> Terminer</button>`;
+    }
+
+    // 6. 强制结束（过期未开始）
+    if (!isCancelled && !isStarted && !isCompleted && isExpired) {
+        actions += `<button class="action-btn" style="background:#e67e22;color:white;" onclick="forceEndCourse('${c.id}')"><i class="fas fa-forward"></i> Forcer fin</button>`;
+    }
+
+    // 7. 等待学生确认
+    if (!isCancelled && isStarted && !isStudentConfirmed && !isCompleted) {
+        actions += `<span class="btn-disabled"><i class="fas fa-hourglass-half"></i> Attente élève</span>`;
+    }
+
+    // 8. 课件（未取消就一直显示，全班共享）
+    if (!isCancelled) {
+        actions += `<button class="action-btn btn-material" onclick="openMaterialModal('${c.id}')"><i class="fas fa-paperclip"></i> Support</button>`;
+    }
+
+    // 8b. 评语（已完成时，小组课每人一个按钮）—— 写完还能再点开修改
+    if (!isCancelled && isCompleted) {
+        if (c.course_mode === 'group') {
+            (c.students || []).forEach(s => {
+                const hasComment = (s.teacher_comment || '').trim() !== '';
+                const icon = hasComment ? 'fa-edit' : 'fa-comment';
+                actions += `<button class="action-btn btn-material" style="background:#8e44ad;" onclick="openCommentModal('${c.id}', '${s.id}')"><i class="fas ${icon}"></i> ${escapeHtml(s.name)}</button>`;
+            });
+        } else {
+            const hasComment = (c.teacher_comment || '').trim() !== '';
+            const icon = hasComment ? 'fa-edit' : 'fa-comment';
+            actions += `<button class="action-btn btn-material" style="background:#8e44ad;" onclick="openCommentModal('${c.id}', '')"><i class="fas ${icon}"></i> Commentaire</button>`;
+        }
+    }
+
+    // 9. 兜底
+    if (!actions && !isCancelled) {
+        actions = `<span style="color:var(--green); font-weight:600;"><i class="fas fa-check-circle"></i> Cours terminé</span>`;
+    }
+
+    // 详情展示
+    let detailsHtml = '';
+
+    // 学生列表（多人时展开）
+    if (c.course_mode === 'group') {
+        const studentListHtml = (c.students || []).map(s => {
+    const check = s.confirmed ? '✅' : '⬜';
+    const color = s.confirmed ? 'color:#27ae60;' : 'color:#999;';
+    const ratingPreview = s.student_rating
+        ? ` <span style="color:#f1c40f;">${'★'.repeat(s.student_rating)}${'☆'.repeat(5 - s.student_rating)}</span>`
+        : '';
+    const teacherCommentPreview = s.teacher_comment
+        ? ` <span style="color:#8e44ad; font-style:italic;">— 老师: "${escapeHtml(s.teacher_comment.substring(0, 30))}${s.teacher_comment.length > 30 ? '…' : ''}"</span>`
+        : '';
+    const studentCommentPreview = s.student_comment
+        ? ` <span style="color:#2980b9; font-style:italic;">— 学生: "${escapeHtml(s.student_comment.substring(0, 30))}${s.student_comment.length > 30 ? '…' : ''}"</span>`
+        : '';
+    return `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;flex-wrap:wrap;${color}">${check} ${escapeHtml(s.name)}${ratingPreview}${teacherCommentPreview}${studentCommentPreview}</span>`;
+}).join('');
+        detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-users"></i> Groupe (${c.confirmedCount || 0}/${c.totalStudents || 0}) présents</div>`;
+        detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}" style="flex-wrap:wrap;gap:6px;">${studentListHtml}</div>`;
+    } else {
+        const s = c.students[0];
+        const check = s && s.confirmed ? '✅' : '⬜';
+        detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-user-graduate"></i> ${escapeHtml(studentName)} ${check}</div>`;
+    }
+
+    detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-clock"></i> ${c.duration || 2} h</div>`;
+
+    if (c.location) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(c.location)}</div>`;
+   
+    if (c.material_link) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-paperclip"></i> <a href="${escapeHtml(c.material_link)}" target="_blank">Support</a></div>`;
+    if (c.cancel_reason) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-ban"></i> Motif: ${escapeHtml(c.cancel_reason)}</div>`;
+
+    // 单人课：课程级评分（小组课已在学生列表里显示）
+    if (c.course_mode !== 'group' && c.student_rating) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-star" style="color:#f1c40f;"></i> Note: ${renderStars(c.student_rating)}</div>`;
+    if (c.course_mode !== 'group' && c.student_comment) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-comment-dots"></i> Élève: "${escapeHtml(c.student_comment)}"</div>`;
+    if (c.teacher_comment) detailsHtml += `<div class="detail-item ${isFr ? 'francais' : ''}"><i class="fas fa-comment"></i> Vous: "${escapeHtml(c.teacher_comment)}"</div>`;
+
+    return `<div class="course-card ${isCancelled ? 'cancelled' : ''}" style="border-left: 4px solid ${borderColor};">
+        <div class="course-header">
+            <span class="course-title ${isFr ? 'francais' : ''}">${typeText} — ${formatDateTime(c.start_time)} (${timeRange})</span>
+            <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
+        <div class="course-details">${detailsHtml}</div>
+        <div class="course-actions">${actions}</div>
+    </div>`;
+}
+// ============================================================
+// 渲染空闲时间段
+// ============================================================
+function renderAvailabilities() {
+    const container = document.getElementById('availList');
+    if (!container) return;
+    const now = new Date();
+    const slots = allAvailabilities.filter(s => new Date(s.end_time) >= now);
+
+    // 🔥 自动修复：completed 课程但 slot 还是 booked → 释放
+    const completedBooked = slots.filter(s =>
+        s.status === 'booked' &&
+        s.course_id &&
+        allCourses.find(c => c.id === s.course_id && c.status === 'completed')
+    );
+    if (completedBooked.length > 0) {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        supabase
+            .from('teacher_availabilities')
+            .update({
+                status: 'available',
+                student_id: null,
+                student_name: null,
+                course_id: null,
+                booked_at: null,
+                updated_at: new Date().toISOString()
+            })
+            .in('id', completedBooked.map(s => s.id))
+            .then(() => console.log('🔧 自动释放', completedBooked.length, '个已完成课程的 slot'));
+}
+
+    if (slots.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+            <i class="fas fa-calendar-plus"></i>
+            <p>Aucun créneau à venir</p>
+        </div>`;
+        return;
+    }
+
+    // 按日期分组
+    const byDate = {};
+    slots.forEach(s => {
+        const key = s.start_time.split('T')[0];
+        if (!byDate[key]) byDate[key] = [];
+        byDate[key].push(s);
+    });
+
+    const sortedDates = Object.keys(byDate).sort();
+    let html = '';
+    let idx = 0;
+    const isFr = currentCat === 'francais';
+
+    sortedDates.forEach(dateKey => {
+        const dateSlots = byDate[dateKey];
+        const gid = `avail_date_${idx}`;
+        const isOpen = idx === 0;
+
+        // 统计
+        let availableCount = 0, bookedCount = 0;
+        dateSlots.forEach(s => {
+            if (s.status === 'booked') bookedCount++;
+            else availableCount++;
+        });
+
+        html += `<div class="date-group">
+            <div class="date-group-header ${isFr ? 'francais' : ''}" onclick="toggleDateGroup('${gid}')">
+                <i class="fas fa-chevron-right toggle-icon ${isOpen ? '' : 'collapsed'}" id="${gid}_icon"></i>
+                <i class="fas fa-calendar-day" style="color: var(--${isFr ? 'francais' : 'civique'});"></i>
+                <span class="date-label">${formatDateLong(dateKey)}</span>
+                <span class="date-count">
+                    ${availableCount > 0 ? '✅' : ''}${bookedCount > 0 ? '📖' : ''} ${dateSlots.length}
+                </span>
+            </div>
+            <div class="date-group-body ${isOpen ? '' : 'collapsed'}" id="${gid}_body">
+                <div class="slot-grid">`;
+
+        dateSlots.forEach(slot => {
+            const isBooked = slot.status === 'booked';
+            const timeStr = formatTimeShort(slot.start_time) + ' - ' + formatTimeShort(slot.end_time);
+
+            html += `<div class="slot-card ${isFr ? 'francais' : ''}">
+                <div class="slot-time">
+                    <i class="fas fa-clock"></i>
+                    <span>${timeStr}</span>
+                    <span class="slot-duration">${slot.duration || 2}h</span>
+                </div>
+                <div class="slot-actions">
+                    ${isBooked
+                        ? `<span class="slot-status" style="color:var(--orange);"><i class="fas fa-book"></i> Réservé</span>
+                           <button class="slot-btn release" onclick="releaseSlot('${slot.id}')"><i class="fas fa-undo"></i> Libérer</button>`
+                        : `<span class="slot-status" style="color:var(--green);"><i class="fas fa-check-circle"></i> Disponible</span>
+                           <button class="slot-btn delete" onclick="deleteSlot('${slot.id}')"><i class="fas fa-trash"></i> Supprimer</button>`
+                    }
+                    ${isBooked && slot.student_name ? `<span style="font-size:0.72rem;color:var(--medium-gray);width:100%;"><i class="fas fa-user-graduate"></i> ${escapeHtml(slot.student_name)}</span>` : ''}
+                </div>
+            </div>`;
+        });
+
+        html += `</div></div></div>`;
+        idx++;
+    });
+
+    container.innerHTML = html;
+}
+
+// ============================================================
+// 折叠切换
+// ============================================================
+function toggleDateGroup(gid) {
+    const body = document.getElementById(gid + '_body');
+    const icon = document.getElementById(gid + '_icon');
+    if (body) body.classList.toggle('collapsed');
+    if (icon) icon.classList.toggle('collapsed');
+}
+window.toggleDateGroup = toggleDateGroup;
+// ============================================================
+// 日历渲染
+// ============================================================
+function changeWeek(delta) {
+    if (delta === 0) {
+        calendarWeekStart = getMonday(new Date());
+    } else {
+        calendarWeekStart = new Date(calendarWeekStart);
+        calendarWeekStart.setDate(calendarWeekStart.getDate() + delta * 7);
+    }
+    renderCalendar();
+}
+window.changeWeek = changeWeek;
+
+function renderCalendar() {
+    const weekView = document.getElementById('weekView');
+    const mobileList = document.getElementById('calMobileList');
+    const label = document.getElementById('calWeekLabel');
+    if (!weekView) return;
+
+    // 标题
+    const weekEnd = new Date(calendarWeekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    const fmt = d => d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+    if (label) label.textContent = fmt(calendarWeekStart) + ' → ' + fmt(weekEnd);
+
+    // 数据
+    const courses = allCourses;
+    const slots = allAvailabilities.filter(s => new Date(s.end_time) >= new Date());
+
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(calendarWeekStart);
+        d.setDate(d.getDate() + i);
+        days.push(d);
+    }
+    const todayStr = new Date().toDateString();
+
+    // ============ 桌面周视图 ============
+    const DAY_NAMES = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    const START_H = 8, END_H = 24;
+
+    let html = '';
+
+    // 表头
+    html += '<div class="cal-header-row">';
+    html += '<div class="cal-time-col"></div>';
+    days.forEach((d, i) => {
+        const isToday = d.toDateString() === todayStr;
+        html += '<div class="cal-day-header' + (isToday ? ' today' : '') + '">' +
+            '<div class="cal-day-name">' + DAY_NAMES[i] + '</div>' +
+            '<div class="cal-day-date">' + d.getDate() + '</div>' +
+            '</div>';
+    });
+    html += '</div>';
+
+    // Body
+    html += '<div class="cal-body">';
+    html += '<div class="cal-time-col">';
+    for (let h = START_H; h <= END_H; h++) {
+        html += '<div class="cal-time-slot">' + String(h).padStart(2, '0') + ':00</div>';
+    }
+    html += '</div>';
+
+    days.forEach(d => {
+        const dateStr = d.toDateString();
+        html += '<div class="cal-day-col">';
+
+        // 小时格
+        for (let h = START_H; h <= END_H; h++) {
+            html += `<div class="cal-hour-cell" data-date="${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}" data-hour="${h}" onclick="onCellClick(this)"></div>`;
+        }
+
+        // 空闲时间段（先渲染，在课程下层）
+        const daySlots = slots.filter(s => {
+            const sd = new Date(s.start_time);
+            return sd.toDateString() === dateStr;
+        });
+        daySlots.forEach(s => {
+            const sd = new Date(s.start_time);
+            const ed = new Date(s.end_time);
+            const startH = sd.getHours() + sd.getMinutes() / 60;
+            const endH = ed.getHours() + ed.getMinutes() / 60;
+            const dur = endH - startH;
+            if (endH < START_H || startH > END_H) return;
+            const top = Math.max(0, (startH - START_H)) * 60;
+            const height = Math.min(dur * 60, (END_H - startH + 1) * 60);
+            const cls = s.status === 'booked' ? 'booked' : 'available';
+            html += '<div class="cal-card ' + cls + '"' +
+                ' style="top:' + top + 'px;height:' + height + 'px;"' +
+                ' onclick="onSlotClick(event, \'' + s.id + '\')">' +
+                '<div class="cal-card-time">' + formatTimeShort(s.start_time) + '</div>' +
+                '<div class="cal-card-title">' + (s.status === 'booked' ? '📖 Réservé' : '✅ Disponible') + '</div>' +
+                (s.student_name ? '<div class="cal-card-sub">' + escapeHtml(s.student_name) + '</div>' : '') +
+                '</div>';
+        });
+
+        // 课程
+        const dayCourses = courses.filter(c => {
+            const cd = new Date(c.start_time);
+            return cd.toDateString() === dateStr;
+        });
+        dayCourses.forEach(c => {
+            const cd = new Date(c.start_time);
+            const h = cd.getHours() + cd.getMinutes() / 60;
+            const dur = c.duration || 2;
+            if (h + dur < START_H || h > END_H) return;
+            const top = Math.max(0, (h - START_H)) * 60;
+            const height = Math.min(dur * 60, (END_H - h + 1) * 60);
+            const typeText = getCourseTypeText(c.category, c.course_type);
+            const cancelled = c.status === 'cancelled';
+            const completed = c.status === 'completed';
+            const catCls = c.category === 'francais' ? 'francais' : 'civique';
+            const statusCls = cancelled ? 'cancelled' : (completed ? 'completed' : '');
+            html += '<div class="cal-card ' + catCls + ' ' + statusCls + '"' +
+                ' style="top:' + top + 'px;height:' + height + 'px;"' +
+                ' onclick="openCourseDetailModal(\'' + c.id + '\')">' +
+                '<div class="cal-card-time">' + String(cd.getHours()).padStart(2, '0') + ':' + String(cd.getMinutes()).padStart(2, '0') + '</div>' +
+                '<div class="cal-card-title">' + typeText + '</div>' +
+                '<div class="cal-card-sub">' + escapeHtml((c.students || []).map(s => s.name).join(', ') || '—') + '</div>' +
+                '</div>';
+        });
+
+        html += '</div>';
+    });
+    html += '</div>';
+
+    weekView.innerHTML = html;
+
+    // ============ 移动端列表 ============
+    renderCalendarMobile(courses, slots, days);
+}
+
+function renderCalendarMobile(courses, slots, days) {
+    const list = document.getElementById('calMobileList');
+    if (!list) return;
+    const todayStr = new Date().toDateString();
+    const DAYS_FULL = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+    let html = '';
+    days.forEach((d, i) => {
+        const isToday = d.toDateString() === todayStr;
+        const dateStr = d.toDateString();
+
+        const dayCourses = courses.filter(c => new Date(c.start_time).toDateString() === dateStr)
+            .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+        const daySlots = slots.filter(s => new Date(s.start_time).toDateString() === dateStr)
+            .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+        if (dayCourses.length === 0 && daySlots.length === 0) return;
+
+        html += `<div class="section" style="padding:14px; margin-bottom:12px; ${isToday ? 'border:2px solid var(--civique-accent);' : ''}">
+            <div style="font-weight:700; color:var(--civique); padding-bottom:8px; border-bottom:2px solid var(--civique-accent); margin-bottom:10px;">
+                ${DAYS_FULL[i]} ${d.getDate()}/${d.getMonth() + 1}
+            </div>`;
+
+        // 空闲时间段
+        daySlots.forEach(s => {
+            const isBooked = s.status === 'booked';
+            html += `<div style="padding:8px 10px; border-left:3px solid ${isBooked ? '#7f8c8d' : '#95a5a6'}; background:#f9f9f9; border-radius:6px; margin-bottom:6px;">
+                <div style="font-size:0.8rem; color:#666;">
+                    <i class="fas fa-clock"></i> ${formatTimeShort(s.start_time)} - ${formatTimeShort(s.end_time)}
+                    ${isBooked ? ' · 📖 Réservé' : ' · ✅ Disponible'}
+                </div>
+                ${s.student_name ? `<div style="font-size:0.78rem;">${escapeHtml(s.student_name)}</div>` : ''}
+            </div>`;
+        });
+
+        // 课程
+        dayCourses.forEach(c => {
+            const cd = new Date(c.start_time);
+            const typeText = getCourseTypeText(c.category, c.course_type);
+            const color = c.category === 'francais' ? '#e67e22' : '#004080';
+            html += `<div style="padding:8px 10px; border-left:3px solid ${color}; background:#fafbfc; border-radius:6px; margin-bottom:6px; cursor:pointer;" onclick="openCourseDetailModal('${c.id}')">
+                <div style="font-weight:600; color:${color}; font-size:0.9rem;">${typeText}</div>
+                <div style="font-size:0.8rem; color:#666;">
+                    ${String(cd.getHours()).padStart(2, '0')}:${String(cd.getMinutes()).padStart(2, '0')} · ${escapeHtml((c.students || []).map(s => s.name).join(', ') || '—')}
+                </div>
+            </div>`;
+        });
+
+        html += '</div>';
+    });
+
+    if (!html) {
+        html = '<div class="empty-state"><i class="fas fa-calendar-times"></i><p>Aucun cours cette semaine</p></div>';
+    }
+
+    list.innerHTML = html;
+}
+
+// 点空格 → 加空闲
+function onCellClick(el) {
+    const dateStr = el.dataset.date;
+    const hour = parseInt(el.dataset.hour);
+    if (!dateStr || isNaN(hour)) return;
+
+    // 打开添加空闲弹窗，预填
+    document.getElementById('availDate').value = dateStr;
+    document.getElementById('availStart').value = String(hour).padStart(2, '0') + ':00';
+    document.getElementById('availDuration').value = '2';
+    document.getElementById('availModal').style.display = 'flex';
+}
+window.onCellClick = onCellClick;
+
+// 点空闲块 → 询问删除/释放
+function onSlotClick(event, slotId) {
+    event.stopPropagation();
+    const slot = allAvailabilities.find(s => s.id === slotId);
+    if (!slot) return;
+    if (slot.status === 'booked') {
+        if (confirm('Libérer ce créneau réservé ?')) releaseSlot(slotId);
+    } else {
+        if (confirm('Supprimer ce créneau ?')) deleteSlot(slotId);
+    }
+}
+window.onSlotClick = onSlotClick;
+
+// ============================================================
+// 操作：开始课程
+// ============================================================
+async function startCourse(id) {
+    const course = allCourses.find(c => c.id === id);
+    if (!course) return;
+
+    // 先开窗口（同步，用户点击上下文）
+    if (course.meeting_link) {
+        const w = window.open(course.meeting_link, '_blank');
+        if (!w) showToast('Popup bloqué - cliquez sur "Rejoindre"', 'warning');
+    }
+
+    const localTime = formatLocalDateTime(new Date());
+
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({
+                teacher_started: true,
+                actual_start: localTime,
+                status: 'in_progress',
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+        showToast('Cours démarré ✓');
+        await loadAllData();
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    }
+}
+window.startCourse = startCourse;
+
+// ============================================================
+// 操作：结束课程
+// ============================================================
+async function endCourse(id) {
+    if (!confirm('Terminer ce cours ?')) return;
+    const localTime = formatLocalDateTime(new Date());
+
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({
+                actual_end: localTime,
+                status: 'completed',
+                student_confirmed: true,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+        showToast('Cours terminé ✓');
+        await loadAllData();
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    }
+}
+window.endCourse = endCourse;
+
+// ============================================================
+// 操作：强制结束
+// ============================================================
+async function forceEndCourse(id) {
+    if (!confirm('Ce cours n\'a pas été démarré. Forcer la fin ?')) return;
+    const localTime = formatLocalDateTime(new Date());
+
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({
+                actual_end: localTime,
+                status: 'completed',
+                teacher_started: true,
+                student_confirmed: true,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+        showToast('Cours forcé terminé ✓');
+        await loadAllData();
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    }
+}
+window.forceEndCourse = forceEndCourse;
+
+// ============================================================
+// 操作：重新加入
+// ============================================================
+function rejoinMeeting(link) {
+    if (link) window.open(link, '_blank');
+    else showToast('Aucun lien Meet configuré', 'warning');
+}
+window.rejoinMeeting = rejoinMeeting;
+
+// ============================================================
+// 操作：编辑课程
+// ============================================================
+function openEditModal(id) {
+    const c = allCourses.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('editCourseId').value = id;
+    document.getElementById('editLocation').value = c.location || '';
+    document.getElementById('editMeetingLink').value = c.meeting_link || '';
+    document.getElementById('editModal').style.display = 'flex';
+}
+window.openEditModal = openEditModal;
+
+async function handleEditSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('editCourseId').value;
+    const location = document.getElementById('editLocation').value.trim() || null;
+    const meeting_link = document.getElementById('editMeetingLink').value.trim() || null;
+
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({ location, meeting_link, updated_at: new Date().toISOString() })
+            .eq('id', id);
+        if (error) throw error;
+        showToast('Cours modifié ✓');
+        closeAllModals();
+        await loadAllData();
+    } catch (err) {
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// ============================================================
+// 操作：材料
+// ============================================================
+function openMaterialModal(id) {
+    const c = allCourses.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('materialCourseId').value = id;
+    document.getElementById('materialLink').value = c.material_link || '';
+    document.getElementById('materialModal').style.display = 'flex';
+}
+window.openMaterialModal = openMaterialModal;
+
+async function handleMaterialSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('materialCourseId').value;
+    const material_link = document.getElementById('materialLink').value.trim() || null;
+
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({ material_link, updated_at: new Date().toISOString() })
+            .eq('id', id);
+        if (error) throw error;
+        showToast('Support enregistré ✓');
+        closeAllModals();
+        await loadAllData();
+    } catch (err) {
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+function openCommentModal(courseId, studentId) {
+    const c = allCourses.find(x => x.id === courseId);
+    if (!c) return;
+
+    document.getElementById('commentCourseId').value = courseId;
+    document.getElementById('commentStudentId').value = studentId || '';
+
+    if (studentId) {
+        const s = (c.students || []).find(x => x.id === studentId);
+        document.getElementById('commentModalTitle').innerHTML =
+            '<i class="fas fa-comment"></i> Commentaire — ' + escapeHtml(s ? s.name : '');
+        document.getElementById('commentText').value = s ? (s.teacher_comment || '') : '';
+    } else {
+        document.getElementById('commentModalTitle').innerHTML =
+            '<i class="fas fa-comment"></i> Commentaire';
+        document.getElementById('commentText').value = c.teacher_comment || '';
+    }
+
+    document.getElementById('commentModal').style.display = 'flex';
+}
+window.openCommentModal = openCommentModal;
+
+async function handleCommentSubmit(e) {
+    e.preventDefault();
+    const courseId = document.getElementById('commentCourseId').value;
+    const studentId = document.getElementById('commentStudentId').value;
+    const comment = document.getElementById('commentText').value.trim() || null;
+
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+
+        if (studentId) {
+            const { data, error } = await supabase
+                .from('course_students')
+                .update({ teacher_comment: comment, updated_at: new Date().toISOString() })
+                .eq('course_id', courseId)
+                .eq('student_id', studentId)
+                .select();
+            if (error) throw error;
+            if (!data || data.length === 0) {
+                throw new Error('Aucune ligne mise à jour — vérifiez course_id / student_id');
+            }
+        } else {
+            const { data, error } = await supabase
+                .from('courses_v2')
+                .update({ teacher_comment: comment, updated_at: new Date().toISOString() })
+                .eq('id', courseId)
+                .select();
+            if (error) throw error;
+            if (!data || data.length === 0) {
+                throw new Error('Aucune ligne mise à jour');
+            }
+        }
+
+        showToast('Commentaire enregistré ✓');
+        closeAllModals();
+        await loadAllData();
+    } catch (err) {
+        console.error('❌ handleCommentSubmit:', err);
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+// ============================================================
+// 操作：取消课程
+// ============================================================
+function openCancelModal(id) {
+    const c = allCourses.find(x => x.id === id);
+    if (!c) return;
+    pendingCancelId = id;
+    document.getElementById('cancelCourseType').textContent = getCourseTypeText(c.category, c.course_type);
+    document.getElementById('cancelStudentName').textContent = (c.students || []).map(s => s.name).join(', ') || 'N/A';
+    document.getElementById('cancelCourseDate').textContent = formatDateTime(c.start_time);
+
+    document.querySelectorAll('input[name="cancelReason"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.cancel-reason-option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('customReason').value = '';
+    document.getElementById('customReasonContainer').classList.remove('show');
+
+    document.getElementById('cancelModal').style.display = 'flex';
+}
+window.openCancelModal = openCancelModal;
+
+async function confirmCancel() {
+    let reason = null;
+    document.querySelectorAll('input[name="cancelReason"]').forEach(r => {
+        if (r.checked) reason = r.value;
+    });
+    if (reason === '其他') {
+        const custom = document.getElementById('customReason').value.trim();
+        if (custom) reason = custom;
+    }
+    if (!reason) {
+        showToast('Sélectionnez un motif', 'error');
+        return;
+    }
+
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+
+        // 拿课程，决定退哪个 credit（单人课 + 小组课的所有学生都退）
+        const { data: course } = await supabase
+            .from('courses_v2')
+            .select('student_id, duration, category, status')
+            .eq('id', pendingCancelId)
+            .single();
+
+        const isConsuming = course && (
+            course.status === 'scheduled' ||
+            course.status === 'in_progress' ||
+            course.status === 'completed'
+        );
+
+        if (isConsuming && course.duration) {
+            const { data: csRows } = await supabase
+                .from('course_students')
+                .select('student_id')
+                .eq('course_id', pendingCancelId);
+            const refundIds = new Set((csRows || []).map(r => r.student_id));
+            if (course.student_id) refundIds.add(course.student_id);
+            for (const sid of refundIds) {
+                await adjustStudentCredit(sid, course.duration, course.category);
+            }
+        }
+
+        const { error } = await supabase
+            .from('courses_v2')
+            .update({
+                status: 'cancelled',
+                cancel_reason: reason,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', pendingCancelId);
+        if (error) throw error;
+
+        let emailResult = null;
+        try {
+            emailResult = await sendCourseEmailNotification(pendingCancelId, 'cancel');
+        } catch (emailErr) {
+            console.warn('⚠️ 取消邮件失败:', emailErr.message);
+        }
+
+        showToast('Cours annulé ✓ (crédits restitués)' + emailSuffix(emailResult), emailHasProblem(emailResult) ? 'warning' : 'success');
+        closeAllModals();
+        pendingCancelId = null;
+        await loadAllData();
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// ============================================================
+// 操作：空闲时间段
+// ============================================================
+function openAvailModal() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('availDate').value = tomorrow.toISOString().split('T')[0];
+    document.getElementById('availStart').value = '09:00';
+    document.getElementById('availDuration').value = '2';
+    document.getElementById('availModal').style.display = 'flex';
+}
+
+async function deleteSlot(id) {
+    if (!confirm('Supprimer ce créneau ?')) return;
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { error } = await supabase
+            .from('teacher_availabilities')
+            .delete()
+            .eq('id', id);
+        if (error) throw error;
+        showToast('Créneau supprimé ✓');
+        await loadAllData();
+    } catch (err) {
+        showToast('Erreur: ' + err.message, 'error');
+    }
+}
+window.deleteSlot = deleteSlot;
+
+async function releaseSlot(id) {
+    if (!confirm('Libérer ce créneau ? Le cours associé sera annulé.')) return;
+
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+
+        // ============================================================
+        // 1. 先读 slot，拿到 course_id（更新后就没了）
+        // ============================================================
+        const { data: slot, error: fetchErr } = await supabase
+            .from('teacher_availabilities')
+            .select('id, status, course_id, student_id, start_time')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (fetchErr) throw fetchErr;
+        if (!slot) {
+            showToast('Créneau introuvable', 'error');
+            return;
+        }
+
+        const courseId = slot.course_id;
+
+        // ============================================================
+        // 2. 如果 slot 关联了课程 → 先取消课程 + 退学生 credit
+        // ============================================================
+        if (courseId) {
+            // 2a. 查课程信息（决定退哪个 credit）
+            const { data: course, error: courseErr } = await supabase
+                .from('courses_v2')
+                .select('id, category, duration, student_id, status')
+                .eq('id', courseId)
+                .maybeSingle();
+
+            if (courseErr) throw courseErr;
+
+            if (course && course.status !== 'cancelled') {
+                // 2b. 退学生 credit（单人课 + 小组课的所有学生）
+                if (course.duration) {
+                    const { data: csRows } = await supabase
+                        .from('course_students')
+                        .select('student_id')
+                        .eq('course_id', courseId);
+                    const refundIds = new Set((csRows || []).map(r => r.student_id));
+                    if (course.student_id) refundIds.add(course.student_id);
+                    for (const sid of refundIds) {
+                        await adjustStudentCredit(sid, course.duration, course.category);
+                    }
+                }
+
+                // 2c. 更新课程状态为 cancelled
+                const { error: cancelErr } = await supabase
+                    .from('courses_v2')
+                    .update({
+                        status: 'cancelled',
+                        cancel_reason: 'Créneau libéré par l\'intervenant',
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', courseId);
+
+                if (cancelErr) {
+                    console.warn('⚠️ 取消课程失败:', cancelErr.message);
+                } else {
+                    console.log('✅ 课程已取消:', courseId);
+                    try { await sendCourseEmailNotification(courseId, 'cancel'); }
+                    catch (emailErr) { console.warn('⚠️ 取消邮件失败:', emailErr.message); }
+                }
+            }
+        }
+
+        // ============================================================
+        // 3. 释放 slot
+        // ============================================================
+        const { error: releaseErr } = await supabase
+            .from('teacher_availabilities')
+            .update({
+                status: 'available',
+                student_id: null,
+                student_name: null,
+                course_id: null,
+                booked_at: null,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', id);
+
+        if (releaseErr) throw releaseErr;
+
+        showToast(
+            courseId
+                ? '✅ Créneau libéré + cours annulé (crédits restitués)'
+                : '✅ Créneau libéré',
+            'success'
+        );
+
+        await loadAllData();
+
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    }
+}
+window.releaseSlot = releaseSlot;
+window.releaseSlot = releaseSlot;
+
+
+async function handleAvailSubmit(e) {
+    e.preventDefault();
+    const date = document.getElementById('availDate').value;
+    const start = document.getElementById('availStart').value;
+    const duration = parseInt(document.getElementById('availDuration').value);
+
+    if (!date || !start) {
+        showToast('Remplissez tous les champs', 'error');
+        return;
+    }
+
+    const startDT = new Date(`${date}T${start}:00`);
+    if (startDT < new Date()) {
+        showToast('La date doit être dans le futur', 'error');
+        return;
+    }
+    const endDT = new Date(startDT.getTime() + duration * 3600000);
+
+    showLoading();
+    try {
+        await window.supabaseAuth.createTeacherAvailability({
+            teacher_id: teacher.id,
+            teacher_name: teacher.name,
+            start_time: formatLocalDateTime(startDT),
+            end_time: formatLocalDateTime(endDT),
+            duration: duration
+        });
+        showToast('Créneau ajouté ✓');
+        closeAllModals();
+        await loadAllData();
+    } catch (err) {
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// ============================================================
+// 只读详情弹窗
+// ============================================================
+function openCourseDetailModal(courseId) {
+    const c = allCourses.find(x => x.id === courseId);
+    if (!c) return;
+
+    const typeText = getCourseTypeText(c.category, c.course_type);
+    const statusMap = {
+        'scheduled': '📅 Planifié',
+        'in_progress': '🔄 En cours',
+        'completed': '✅ Terminé',
+        'cancelled': '❌ Annulé'
+    };
+
+    document.getElementById('cdTitle').innerHTML = '<i class="fas fa-info-circle"></i> ' + escapeHtml(typeText);
+
+    const body = document.getElementById('cdBody');
+    body.innerHTML = `
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="label">Type</span>
+                <div class="value">${escapeHtml(typeText)}</div>
+            </div>
+            <div class="detail-item">
+                <span class="label">Date</span>
+                <div class="value">${formatDateTime(c.start_time)}</div>
+            </div>
+            <div class="detail-item">
+                <span class="label">Durée</span>
+                <div class="value">${c.duration || 2} h</div>
+            </div>
+            <div class="detail-item">
+                <span class="label">Élève</span>
+                <div class="value">${escapeHtml((c.students || []).map(s => s.name).join(', ') || '—')}</div>
+            </div>
+            <div class="detail-item">
+                <span class="label">Statut</span>
+                <div class="value">${statusMap[c.status] || c.status || '—'}</div>
+            </div>
+            <div class="detail-item">
+                <span class="label">Lieu</span>
+                <div class="value">${escapeHtml(c.location || '—')}</div>
+            </div>
+            <div class="detail-item detail-item-full">
+                <span class="label">🔗 Visio</span>
+                <div class="value">${c.meeting_link ? '<a href="' + escapeHtml(c.meeting_link) + '" target="_blank">' + escapeHtml(c.meeting_link) + '</a>' : '—'}</div>
+            </div>
+            <div class="detail-item detail-item-full">
+                <span class="label">Notes</span>
+                <div class="value">${escapeHtml(c.notes || '—')}</div>
+            </div>
+            ${c.cancel_reason ? `
+            <div class="detail-item detail-item-full">
+                <span class="label">❌ Motif annulation</span>
+                <div class="value" style="color:#e74c3c;">${escapeHtml(c.cancel_reason)}</div>
+            </div>` : ''}
+        </div>
+    `;
+
+    // 编辑按钮：只在未取消、未完成时显示
+    const editBtn = document.getElementById('cdEditBtn');
+    if (c.status !== 'cancelled' && c.status !== 'completed') {
+        editBtn.style.display = 'inline-flex';
+        editBtn.onclick = () => {
+            closeAllModals();
+            openEditModal(courseId);
+        };
+    } else {
+        editBtn.style.display = 'none';
+    }
+
+    document.getElementById('courseDetailModal').style.display = 'flex';
+}
+window.openCourseDetailModal = openCourseDetailModal;
+// ============================================================
+// Tab 切换
+// ============================================================
+function applyTabStyles() {
+    // Tab 高亮
+    document.querySelectorAll('.admin-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.cat === currentCat);
+    });
+
+    // 汉堡菜单：显示当前所在页面，并收起菜单
+    const curLabel = document.querySelector('.admin-tab.active .tab-label');
+    const menuCur = document.getElementById('menuCurrent');
+    if (curLabel && menuCur) menuCur.textContent = curLabel.textContent.trim();
+    const navEl = document.getElementById('tabsNav');
+    if (navEl) { navEl.classList.remove('open'); const mt = document.getElementById('menuToggle'); if (mt) mt.setAttribute('aria-expanded', 'false'); }
+
+    // Header 主题（日历 Tab 时保持 civique 蓝）
+    const header = document.getElementById('mainHeader');
+    header.classList.toggle('theme-francais', currentCat === 'francais');
+
+    // 内容区切换
+    const catContent = document.getElementById('tabContent-cat');
+    const calContent = document.getElementById('tabContent-calendar');
+    const stuContent = document.getElementById('tabContent-students');
+    if (stuContent) stuContent.classList.toggle('hidden', currentCat !== 'students');
+    if (currentCat === 'students') {
+        catContent.classList.add('hidden');
+        calContent.classList.add('hidden');
+    } else if (currentCat === 'calendar') {
+        catContent.classList.add('hidden');
+        calContent.classList.remove('hidden');
+    } else {
+        catContent.classList.remove('hidden');
+        calContent.classList.add('hidden');
+
+        // Stats 主题
+        ['statCard1', 'statCard2', 'statCard3', 'statCard4'].forEach(id => {
+            document.getElementById(id).classList.toggle('francais', currentCat === 'francais');
+        });
+
+        // Section 主题
+        document.getElementById('availHeader').classList.toggle('francais', currentCat === 'francais');
+        document.getElementById('coursesHeader').classList.toggle('francais', currentCat === 'francais');
+
+        // 按钮主题
+        document.querySelectorAll('.add-btn').forEach(b => b.classList.toggle('francais', currentCat === 'francais'));
+        document.getElementById('showUpcomingBtn').className = 'filter-btn' + (showUpcoming ? '-active' : '-inactive') + (currentCat === 'francais' ? ' francais' : '');
+        document.getElementById('showPastBtn').className = 'filter-btn' + (!showUpcoming ? '-active' : '-inactive') + (currentCat === 'francais' ? ' francais' : '');
+    }
+}
+
+function switchTab(cat) {
+    if (cat !== 'civique' && cat !== 'francais' && cat !== 'calendar' && cat !== 'students') return;
+    currentCat = cat;
+    applyTabStyles();
+    renderStats();
+    renderCourses();
+    renderAvailabilities();
+    renderCalendar();
+    renderStudents();
+}
+
+// ============================================================
+// 事件绑定
+// ============================================================
+// ============================================================
+// 事件绑定
+// ============================================================
+// ============================================================
+// 事件绑定
+// ============================================================
+function bindEvents() {
+    // 返回上一页
+    document.getElementById('backBtn').addEventListener('click', () => {
+        const modules = teacher.modules || [];
+        const hasCivique = modules.includes('civique');
+        const hasFrancais = modules.includes('francais');
+
+        if (window.history.length > 1) {
+            window.history.back();
+        } else if (hasCivique && hasFrancais) {
+            window.location.href = '/examen-civique/';
+        } else if (hasFrancais) {
+            window.location.href = '/francais/';
+        } else {
+            window.location.href = '/examen-civique/';
+        }
+    });
+
+    // Tab 点击
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            if (tab.classList.contains('hidden')) return;
+            switchTab(tab.dataset.cat);
+        });
+    });
+
+    // 课程筛选
+    document.getElementById('showUpcomingBtn').addEventListener('click', () => {
+        showUpcoming = true;
+        applyTabStyles();
+        renderCourses();
+    });
+    document.getElementById('showPastBtn').addEventListener('click', () => {
+        showUpcoming = false;
+        applyTabStyles();
+        renderCourses();
+    });
+
+    // 添加空闲
+    document.getElementById('addAvailBtn').addEventListener('click', openAvailModal);
+
+    // 退出
+   document.getElementById('logoutBtn').addEventListener('click', () => {
+    if (teacherCourseSubscription) { teacherCourseSubscription.unsubscribe(); teacherCourseSubscription = null; }
+    if (teacherCSSubscription) { teacherCSSubscription.unsubscribe(); teacherCSSubscription = null; }
+    if (teacherAvailSubscription) { teacherAvailSubscription.unsubscribe(); teacherAvailSubscription = null; }  // 🔥 新增
+    if (teacherReloadTimer) { clearTimeout(teacherReloadTimer); teacherReloadTimer = null; }
+    sessionStorage.clear();
+    window.location.href = '/';
+});
+    // 关闭 modal（× 和取消按钮）
+    document.querySelectorAll('[data-close]').forEach(el => {
+        el.addEventListener('click', () => {
+            const mid = el.dataset.close;
+            const m = document.getElementById(mid);
+            if (m) m.style.display = 'none';
+        });
+    });
+
+    // 点遮罩关闭
+    document.querySelectorAll('.modal').forEach(m => {
+        m.addEventListener('click', e => {
+            if (e.target === m) m.style.display = 'none';
+        });
+    });
+
+    // 表单提交
+    document.getElementById('editForm').addEventListener('submit', handleEditSubmit);
+    document.getElementById('materialForm').addEventListener('submit', handleMaterialSubmit);
+    document.getElementById('commentForm').addEventListener('submit', handleCommentSubmit);
+    document.getElementById('availForm').addEventListener('submit', handleAvailSubmit);
+    document.getElementById('confirmCancelBtn').addEventListener('click', confirmCancel);
+
+    // 取消原因选中
+    document.querySelectorAll('.cancel-reason-option').forEach(opt => {
+        opt.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            document.querySelectorAll('.cancel-reason-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            if (this.dataset.reason === 'other') {
+                document.getElementById('customReasonContainer').classList.add('show');
+            } else {
+                document.getElementById('customReasonContainer').classList.remove('show');
+            }
+        });
+    });
+
+    // 快捷时间按钮
+    document.querySelectorAll('.quick-time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('availStart').value = btn.dataset.time;
+        });
+    });
+
+    // 日历导航
+    document.getElementById('calPrevBtn').addEventListener('click', () => changeWeek(-1));
+    document.getElementById('calTodayBtn').addEventListener('click', () => changeWeek(0));
+    document.getElementById('calNextBtn').addEventListener('click', () => changeWeek(1));
+
+    // 学生 / 排课
+    bindStudentAndScheduleEvents();
+}
+// ============================================================
+// 实时订阅：学生预约/取消/评价 时自动刷新
+// ============================================================
+let teacherCourseSubscription = null;
+let teacherCSSubscription = null;
+let teacherAvailSubscription = null;   // 🔥 新增这一行
+let teacherReloadTimer = null;
+
+function scheduleTeacherReload(reason) {
+    if (teacherReloadTimer) clearTimeout(teacherReloadTimer);
+    teacherReloadTimer = setTimeout(() => {
+        console.log('🔄 Teacher reload:', reason);
+        loadAllData();
+    }, 500);
+}
+
+function subscribeToTeacherCourses() {
+    const supabase = window.supabaseAuth.getSupabaseClient();
+    if (!supabase || !teacher) return;
+
+    // 清理旧订阅
+    if (teacherCourseSubscription) { teacherCourseSubscription.unsubscribe(); teacherCourseSubscription = null; }
+    if (teacherCSSubscription) { teacherCSSubscription.unsubscribe(); teacherCSSubscription = null; }
+    if (teacherAvailSubscription) { teacherAvailSubscription.unsubscribe(); teacherAvailSubscription = null; }
+
+    // ============ 1. courses_v2 ============
+    teacherCourseSubscription = supabase
+        .channel('teacher_courses_' + teacher.id + '_' + Date.now())
+        .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'courses_v2' },
+            (payload) => {
+                const eventType = payload.eventType;
+                const newRow = payload.new || {};
+                const oldRow = payload.old || {};
+
+                // DELETE：new 为空，old 只有 id → 用本地 allCourses 判断
+                if (eventType === 'DELETE') {
+                    if (allCourses.some(c => c.id === oldRow.id)) {
+                        scheduleTeacherReload('courses_v2 DELETE');
+                    }
+                    return;
+                }
+
+                // INSERT / UPDATE：new 有完整数据
+                if (newRow.teacher_id === teacher.id) {
+                    scheduleTeacherReload('courses_v2 ' + eventType);
+                }
+            }
+        )
+        .subscribe((status) => console.log('📡 teacher courses_v2:', status));
+
+    // ============ 2. course_students（小组课加人/移除） ============
+    teacherCSSubscription = supabase
+        .channel('teacher_cs_' + teacher.id + '_' + Date.now())
+        .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'course_students' },
+            (payload) => {
+                const newRow = payload.new || {};
+                const oldRow = payload.old || {};
+
+                // 只关心和自己课程相关的
+                const courseId = newRow.course_id || oldRow.course_id;
+                if (courseId && allCourses.some(c => c.id === courseId)) {
+                    scheduleTeacherReload('course_students');
+                }
+            }
+        )
+        .subscribe((status) => console.log('📡 teacher course_students:', status));
+
+    // ============ 3. teacher_availabilities（学生预约/取消 slot） ============
+    teacherAvailSubscription = supabase
+        .channel('teacher_avail_' + teacher.id + '_' + Date.now())
+        .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'teacher_availabilities' },
+            (payload) => {
+                const eventType = payload.eventType;
+                const newRow = payload.new || {};
+                const oldRow = payload.old || {};
+
+                // DELETE：old 里有 teacher_id
+                // INSERT / UPDATE：new 里有 teacher_id
+                const tid = newRow.teacher_id || oldRow.teacher_id;
+                if (tid === teacher.id) {
+                    scheduleTeacherReload('teacher_availabilities ' + eventType);
+                }
+            }
+        )
+        .subscribe((status) => console.log('📡 teacher teacher_availabilities:', status));
+}
+// ============================================================
+// 
+// ============================================================
+document.addEventListener('DOMContentLoaded', init);
+
+
+// ============================================================
+// 👨‍🎓 MES ÉLÈVES（学生资料 / 课程历史 / Dashboard）
+// ============================================================
+let studentInfoMap = {};          // { studentId: users 表中的公开字段（不含密码） }
+let studentSearchTerm = '';
+let teacherMeetLinkCache = null;
+
+async function loadStudentInfo(ids) {
+    studentInfoMap = {};
+    if (!ids || ids.length === 0) return;
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        // ⚠️ 不使用 select('*')，避免把学生的密码等敏感字段带到老师浏览器
+        let res = await supabase
+            .from('users')
+            .select('id, name, email, role, type, french_type, level, credit, french_credit, timer, french_timer')
+            .in('id', ids);
+        if (res.error) {
+            res = await supabase.from('users').select('id, name, role, credit, french_credit').in('id', ids);
+        }
+        (res.data || []).forEach(u => { studentInfoMap[u.id] = u; });
+    } catch (e) {
+        console.warn('⚠️ 加载学生资料失败:', e.message);
+    }
+}
+
+function getTeacherModules() {
+    return (teacher.modules || []).filter(m => m === 'civique' || m === 'francais');
+}
+
+function getCreditOf(info, cat) {
+    return (cat === 'francais' ? info.french_credit : info.credit) || 0;
+}
+
+// 老师教过的学生（来自自己的课程，仅限自己的科目；单人课与小组课都算）
+let studentStatusFilter = 'all';     // 'all' | 'active' | 'finished'
+let studentCatFilter = 'all';        // 'all' | 'civique' | 'francais'
+
+function getMyStudents() {
+    const mods = getTeacherModules();
+    const map = {};
+    allCourses.filter(c => mods.includes(c.category)).forEach(c => {
+        (c.students || []).forEach(s => {
+            if (!map[s.id]) map[s.id] = { id: s.id, name: s.name, courses: [] };
+            map[s.id].courses.push(c);
+        });
+    });
+    const now = new Date();
+    return Object.values(map).map(st => {
+        const live = st.courses.filter(c => c.status !== 'cancelled');
+        const base = live.length ? live : st.courses;
+        st.cats = [...new Set(base.map(c => c.category))];
+        const done = live.filter(c => c.status === 'completed')
+            .sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+        const up = live.filter(c => c.status !== 'completed' && new Date(c.start_time) > now)
+            .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+        st.lastCourse = done[0] || null;
+        st.nextCourse = up[0] || null;
+        st.doneCount = done.length;
+        st.info = studentInfoMap[st.id] || {};
+        // 每个科目的状态：还有剩余课时 或 还有未上的已排课程 = 进行中；否则 = 已结课
+        st.state = {};
+        st.cats.forEach(cat => {
+            const hasUpcoming = live.some(c => c.category === cat && c.status !== 'completed' &&
+                new Date(new Date(c.start_time).getTime() + (c.duration || 2) * 3600000) > now);
+            const raw = cat === 'francais' ? st.info.french_credit : st.info.credit;
+            st.state[cat] = (hasUpcoming || (raw != null && raw > 0)) ? 'active' : 'finished';
+        });
+        return st;
+    }).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+}
+
+function studentMatches(s, status, cat) {
+    const cats = cat === 'all' ? s.cats : s.cats.filter(c => c === cat);
+    if (cats.length === 0) return false;
+    if (status === 'all') return true;
+    const anyActive = cats.some(c => s.state[c] === 'active');
+    return status === 'active' ? anyActive : !anyActive;
+}
+
+function renderStudentFilters(all) {
+    const el = document.getElementById('studentFilters');
+    if (!el) return;
+    const mods = getTeacherModules();
+    const cnt = (st, ct) => all.filter(s => studentMatches(s, st, ct)).length;
+    const chip = (group, value, label, n, active) =>
+        `<button type="button" class="stu-chip ${active ? 'active' : ''}" data-group="${group}" data-value="${value}">${label} <span class="n">${n}</span></button>`;
+
+    let html = '<div class="stu-filter-row"><span class="stu-filter-label">Statut</span>' +
+        chip('status', 'all', 'Tous', cnt('all', studentCatFilter), studentStatusFilter === 'all') +
+        chip('status', 'active', '🟢 En cours', cnt('active', studentCatFilter), studentStatusFilter === 'active') +
+        chip('status', 'finished', '🏁 Terminés', cnt('finished', studentCatFilter), studentStatusFilter === 'finished') +
+        '</div>';
+
+    if (mods.length > 1) {
+        html += '<div class="stu-filter-row"><span class="stu-filter-label">Matière</span>' +
+            chip('cat', 'all', 'Toutes', cnt(studentStatusFilter, 'all'), studentCatFilter === 'all') +
+            chip('cat', 'civique', '📘 Civique', cnt(studentStatusFilter, 'civique'), studentCatFilter === 'civique') +
+            chip('cat', 'francais', '🇫🇷 Français', cnt(studentStatusFilter, 'francais'), studentCatFilter === 'francais') +
+            '</div>';
+    }
+    el.innerHTML = html;
+}
+
+function renderStudents() {
+    const container = document.getElementById('studentsList');
+    if (!container) return;
+    const mods = getTeacherModules();
+    if (mods.length <= 1) studentCatFilter = 'all';   // 只教一个科目时不需要科目筛选
+
+    const all = getMyStudents();
+    renderStudentFilters(all);
+
+    const term = studentSearchTerm.trim().toLowerCase();
+    let list = all.filter(s => studentMatches(s, studentStatusFilter, studentCatFilter));
+    if (term) list = list.filter(s => (s.name || '').toLowerCase().includes(term));
+    document.getElementById('studentsCount').textContent = list.length;
+
+    if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state"><i class="fas fa-user-slash"></i><p>${term ? 'Aucun élève trouvé' : 'Aucun élève dans cette catégorie'}</p></div>`;
+        return;
+    }
+
+    container.innerHTML = '<div class="stu-grid">' + list.map(s => {
+        const shownCats = studentCatFilter === 'all' ? s.cats : s.cats.filter(c => c === studentCatFilter);
+        const badges = shownCats.map(cat => {
+            const fr = cat === 'francais';
+            const fin = s.state[cat] === 'finished';
+            return `<span class="stu-badge ${fr ? 'francais' : ''}">${fr ? '🇫🇷 Français' : '📘 Civique'}</span>` +
+                   `<span class="stu-badge credit" title="Solde (lecture seule)">⏱ ${getCreditOf(s.info, cat)}h</span>` +
+                   `<span class="stu-badge ${fin ? 'finished' : 'active'}">${fin ? '🏁 Terminé' : '🟢 En cours'}</span>`;
+        }).join('');
+        const last = s.lastCourse
+            ? `<div><i class="fas fa-history"></i> Dernier cours avec vous : ${escapeHtml(formatDateTime(s.lastCourse.start_time))}</div>`
+            : `<div><i class="fas fa-history"></i> Aucun cours terminé avec vous</div>`;
+        const next = s.nextCourse
+            ? `<div><i class="fas fa-calendar-check"></i> Prochain cours : ${escapeHtml(formatDateTime(s.nextCourse.start_time))}</div>`
+            : `<div><i class="fas fa-calendar"></i> Aucun cours planifié</div>`;
+        return `<div class="stu-card">
+            <h4><i class="fas fa-user-circle" style="color:var(--green);"></i> ${escapeHtml(s.name || '—')}</h4>
+            <div class="stu-badges">${badges}</div>
+            <div class="stu-meta">${last}${next}<div><i class="fas fa-check-circle"></i> ${s.doneCount} cours terminé(s) avec vous</div></div>
+            <div class="stu-actions">
+                <button class="stu-btn profile" onclick="openStudentProfile('${escapeHtml(s.id)}')"><i class="fas fa-id-card"></i> Profil</button>
+                <button class="stu-btn dash" onclick="openStudentDashboard('${escapeHtml(s.id)}')"><i class="fas fa-chart-line"></i> Erreurs</button>
+                <button class="stu-btn plan" onclick="openCourseForm(null, { studentId: '${escapeHtml(s.id)}' })"><i class="fas fa-calendar-plus"></i> Planifier</button>
+            </div>
+        </div>`;
+    }).join('') + '</div>';
+}
+
+// 打开学生的 Dashboard（错题集、成绩历史）
+function openStudentDashboard(studentId) {
+    const info = studentInfoMap[studentId] || (getMyStudents().find(s => s.id === studentId) || {});
+    const name = info.name || '';
+    if (!name) { showToast('Élève introuvable', 'error'); return; }
+    const payload = {
+        id: studentId, userId: studentId, name: name,
+        type: 't', daysLeft: -1, role: 'student',
+        viewedByTeacher: teacher.id
+    };
+    const token = btoa(encodeURIComponent(JSON.stringify(payload)));
+    window.open('/etudiant/dashboard/?token=' + encodeURIComponent(token) + '&type=t', '_blank');
+}
+window.openStudentDashboard = openStudentDashboard;
+
+// 学生的完整课程历史（所有老师，仅限本老师所教的科目）
+async function loadStudentHistory(studentId) {
+    const supabase = window.supabaseAuth.getSupabaseClient();
+    const mods = getTeacherModules();
+
+    const [csRes, legacyRes] = await Promise.all([
+        supabase.from('course_students').select('course_id, teacher_comment').eq('student_id', studentId),
+        supabase.from('courses_v2').select('id').eq('student_id', studentId)
+    ]);
+    const csComment = {};
+    const ids = new Set();
+    (csRes.data || []).forEach(r => { ids.add(r.course_id); csComment[r.course_id] = r.teacher_comment || ''; });
+    (legacyRes.data || []).forEach(r => ids.add(r.id));
+    const idList = Array.from(ids);
+    if (idList.length === 0) return [];
+
+    let courses = [];
+    for (let i = 0; i < idList.length; i += 80) {
+        const chunk = idList.slice(i, i + 80);
+        const res = await supabase
+            .from('courses_v2')
+            .select('id, category, course_type, course_mode, start_time, duration, status, teacher_id, teacher_comment, cancel_reason')
+            .in('id', chunk)
+            .in('category', mods);
+        if (res.error) throw res.error;
+        courses = courses.concat(res.data || []);
+    }
+
+    const tIds = [...new Set(courses.map(c => c.teacher_id).filter(Boolean))];
+    const tMap = {};
+    if (tIds.length) {
+        const tr = await supabase.from('users').select('id, name').in('id', tIds);
+        (tr.data || []).forEach(u => { tMap[u.id] = u.name; });
+    }
+
+    return courses.map(c => ({
+        ...c,
+        teacher_name: tMap[c.teacher_id] || '—',
+        comment: c.course_mode === 'group' ? (csComment[c.id] || '') : (c.teacher_comment || csComment[c.id] || '')
+    })).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+}
+
+async function openStudentProfile(studentId) {
+    const st = getMyStudents().find(s => s.id === studentId);
+    if (!st) return;
+    const info = st.info || {};
+    const mods = getTeacherModules();
+
+    document.getElementById('spTitle').innerHTML = '<i class="fas fa-user-graduate"></i> ' + escapeHtml(st.name || 'Élève');
+    document.getElementById('spDashBtn').onclick = () => openStudentDashboard(studentId);
+    document.getElementById('spPlanBtn').onclick = () => { closeAllModals(); openCourseForm(null, { studentId: studentId }); };
+
+    const creditHtml = mods.map(cat => {
+        const fr = cat === 'francais';
+        return `<div class="sp-item"><div class="label">${fr ? '🇫🇷 Crédit Français' : '📘 Crédit Civique'}<span class="sp-lock"><i class="fas fa-lock"></i> lecture seule</span></div><div class="value"><strong>${getCreditOf(info, cat)} h</strong></div></div>`;
+    }).join('');
+
+    let expiryHtml = '';
+    if (mods.includes('civique') && info.timer) expiryHtml += `<div class="sp-item"><div class="label">⏳ Expiration Civique</div><div class="value">${escapeHtml(formatDateShort(info.timer))}</div></div>`;
+    if (mods.includes('francais') && info.french_timer) expiryHtml += `<div class="sp-item"><div class="label">⏳ Expiration Français</div><div class="value">${escapeHtml(formatDateShort(info.french_timer))}</div></div>`;
+
+    const body = document.getElementById('spBody');
+    body.innerHTML = `
+        <div class="sp-grid">
+            <div class="sp-item"><div class="label">Nom</div><div class="value">${escapeHtml(st.name || '—')}</div></div>
+            <div class="sp-item"><div class="label">Email</div><div class="value">${escapeHtml(info.email || '—')}</div></div>
+            <div class="sp-item"><div class="label">Niveau</div><div class="value">${escapeHtml(info.level || '—')}</div></div>
+            <div class="sp-item"><div class="label">Cours terminés avec vous</div><div class="value">${st.doneCount}</div></div>
+            ${creditHtml}
+            ${expiryHtml}
+        </div>
+        <div id="spHistory"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Chargement de l'historique...</p></div></div>`;
+    document.getElementById('studentProfileModal').style.display = 'flex';
+
+    try {
+        const history = await loadStudentHistory(studentId);
+        const el = document.getElementById('spHistory');
+        if (!el) return;
+        el.innerHTML = renderStudentHistory(history);
+    } catch (err) {
+        console.error(err);
+        const el = document.getElementById('spHistory');
+        if (el) el.innerHTML = `<div class="cf-warn">Impossible de charger l'historique : ${escapeHtml(err.message)}</div>`;
+    }
+}
+window.openStudentProfile = openStudentProfile;
+
+function renderStudentHistory(history) {
+    const statusMap = {
+        scheduled: '📅 Planifié', in_progress: '🔄 En cours',
+        completed: '✅ Terminé', cancelled: '❌ Annulé'
+    };
+    const lastDone = history.find(h => h.status === 'completed');
+    let html = '';
+
+    if (lastDone) {
+        const mine = lastDone.teacher_id === teacher.id;
+        html += `<div class="sp-last"><strong>📌 Dernier cours :</strong> ${escapeHtml(formatDateTime(lastDone.start_time))}
+            — ${escapeHtml(getCourseTypeText(lastDone.category, lastDone.course_type))}<br>
+            <strong>👨‍🏫 Intervenant :</strong> ${escapeHtml(lastDone.teacher_name)}${mine ? ' <span class="hist-me">Vous</span>' : ''}</div>`;
+    } else {
+        html += `<div class="sp-last">📌 Aucun cours terminé pour le moment.</div>`;
+    }
+
+    html += `<div class="sp-h"><i class="fas fa-history"></i> Historique des cours (${history.length})</div>`;
+    if (history.length === 0) return html + '<div class="empty-state"><p>Aucun cours</p></div>';
+
+    html += history.map(h => {
+        const fr = h.category === 'francais';
+        const mine = h.teacher_id === teacher.id;
+        return `<div class="hist-item ${fr ? 'francais' : ''} ${h.status === 'cancelled' ? 'cancelled' : ''} ${mine ? 'mine' : ''}">
+            <div class="hist-top">
+                <span>${escapeHtml(getCourseTypeText(h.category, h.course_type))}</span>
+                <span>${statusMap[h.status] || escapeHtml(h.status || '')}</span>
+            </div>
+            <div class="hist-sub">
+                <span><i class="fas fa-calendar-day"></i> ${escapeHtml(formatDateTime(h.start_time))} (${h.duration || 2} h)</span>
+                <span><i class="fas fa-chalkboard-user"></i> ${escapeHtml(h.teacher_name)}${mine ? ' <span class="hist-me">Vous</span>' : ''}</span>
+                ${h.course_mode === 'group' ? '<span><i class="fas fa-users"></i> Groupe</span>' : ''}
+            </div>
+            ${h.comment ? `<div class="hist-comment">💬 ${escapeHtml(h.comment)}</div>` : ''}
+            ${h.cancel_reason ? `<div class="hist-sub"><span><i class="fas fa-ban"></i> ${escapeHtml(h.cancel_reason)}</span></div>` : ''}
+        </div>`;
+    }).join('');
+    return html;
+}
+
+// ============================================================
+// 📅 老师排课 / 修改自己的课（与管理员一致：扣减 / 退还学生课时）
+// ============================================================
+const CIVIQUE_TYPE_GROUPS = [
+    { label: '➡️ 全能班', items: [['ec110', '十年卡全能班'], ['ec14', '四年卡全能班'], ['ec1f', '入籍全能班']] },
+    { label: '➡️ 速成班', items: [['ec210', '十年卡速成'], ['ec24', '四年卡速成'], ['ec2f', '入籍速成']] },
+    { label: '➡️ 自选班', items: [['ec310', '十年卡自选'], ['ec34', '四年卡自选'], ['ec3f', '入籍自选']] },
+    { label: '➡️ 模拟考试', items: [['ex4', '四年卡模拟考试'], ['ex10', '十年卡模拟考试'], ['exf', '入籍模拟考试']] }
+];
+const FRENCH_TYPE_LIST = [
+    ['beginner', '🌱 Débutant A1-A2'], ['intermediate', '📈 Intermédiaire B1-B2'],
+    ['advanced', '🎯 Avancé C1-C2'], ['business', '💼 Français des affaires'],
+    ['delf', '📝 Préparation DELF'], ['dalf', '📝 Préparation DALF'],
+    ['tcf', '📝 Préparation TCF'], ['tcf_irn', '📝 Préparation TCF IRN']
+];
+
+let cfMode = 'solo';
+let cfSelected = [];          // 小组课已勾选的学生 id
+let cfExtraIds = [];          // 编辑时必须保留在候选里的原学生
+
+function isValidTypeFor(category, code) {
+    if (category === 'civique') return CIVIQUE_TYPE_GROUPS.some(g => g.items.some(i => i[0] === code));
+    if (category === 'francais') return FRENCH_TYPE_LIST.some(i => i[0] === code);
+    return false;
+}
+
+function normalizeLocalDateTime(localValue) {
+    if (!localValue) return null;
+    const parts = localValue.split('T');
+    if (parts.length !== 2) return null;
+    const hm = parts[1].split(':');
+    if (hm.length < 2) return null;
+    return parts[0] + ' ' + hm[0].padStart(2, '0') + ':' + hm[1].padStart(2, '0') + ':00';
+}
+
+function getCandidateStudents(category) {
+    const roleOk = r => !r || (category === 'civique' ? (r === 'stu' || r === 'stu_all') : (r === 'stu_fr' || r === 'stu_all'));
+    return getMyStudents().filter(s => cfExtraIds.includes(s.id) || roleOk(s.info.role));
+}
+
+async function getTeacherMeetLink() {
+    if (teacherMeetLinkCache !== null) return teacherMeetLinkCache;
+    let link = '';
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { data } = await supabase
+            .from('teacher_meeting_links').select('meeting_link')
+            .eq('teacher_id', teacher.id).maybeSingle();
+        if (data && data.meeting_link) link = data.meeting_link;
+    } catch (e) { /* ignore */ }
+    if (!link) {
+        const last = [...allCourses].reverse().find(c => c.meeting_link);
+        if (last) link = last.meeting_link;
+    }
+    teacherMeetLinkCache = link;
+    return link;
+}
+
+function fillTypeOptions(category, selected) {
+    const sel = document.getElementById('cfType');
+    let html = '<option value="">— Choisir —</option>';
+    if (category === 'civique') {
+        CIVIQUE_TYPE_GROUPS.forEach(g => {
+            html += `<optgroup label="${escapeHtml(g.label)}">` +
+                g.items.map(i => `<option value="${i[0]}">${escapeHtml(i[1])}</option>`).join('') + '</optgroup>';
+        });
+    } else {
+        html += FRENCH_TYPE_LIST.map(i => `<option value="${i[0]}">${escapeHtml(i[1])}</option>`).join('');
+    }
+    sel.innerHTML = html;
+    sel.value = selected && isValidTypeFor(category, selected) ? selected : '';
+}
+
+function refreshCfStudents() {
+    const category = document.getElementById('cfCategory').value;
+    const candidates = getCandidateStudents(category);
+    const validIds = candidates.map(s => s.id);
+    cfSelected = cfSelected.filter(id => validIds.includes(id));
+
+    const solo = document.getElementById('cfStudentSolo');
+    const prevSolo = solo.value;
+    solo.innerHTML = '<option value="">— Choisir —</option>' + candidates.map(s =>
+        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${getCreditOf(s.info, category)}h)</option>`).join('');
+    solo.value = validIds.includes(prevSolo) ? prevSolo : '';
+
+    document.getElementById('cfGroupList').innerHTML = candidates.length ? candidates.map(s =>
+        `<label class="stu-pick" data-name="${escapeHtml((s.name || '').toLowerCase())}">
+            <input type="checkbox" value="${escapeHtml(s.id)}" ${cfSelected.includes(s.id) ? 'checked' : ''}>
+            <span>${escapeHtml(s.name)}</span><span class="cr">${getCreditOf(s.info, category)}h</span>
+        </label>`).join('') : '<div class="empty-state" style="padding:12px;"><p>Aucun élève disponible</p></div>';
+    updateCfSelCount();
+}
+
+function updateCfSelCount() {
+    document.getElementById('cfSelCount').textContent = '(' + cfSelected.length + ' sélectionné' + (cfSelected.length > 1 ? 's' : '') + ')';
+}
+
+function setCfMode(mode) {
+    cfMode = mode;
+    document.querySelectorAll('#courseFormModal .mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.getElementById('cfSoloWrap').classList.toggle('hidden', mode !== 'solo');
+    document.getElementById('cfGroupWrap').classList.toggle('hidden', mode !== 'group');
+}
+
+async function openCourseForm(courseId, opts) {
+    opts = opts || {};
+    const cats = getTeacherModules();
+    if (cats.length === 0) { showToast('Aucun module assigné', 'error'); return; }
+
+    document.getElementById('courseForm').reset();
+    document.getElementById('cfWarn').classList.add('hidden');
+    document.getElementById('cfCourseId').value = courseId || '';
+    cfSelected = [];
+    cfExtraIds = [];
+
+    let course = null;
+    if (courseId) {
+        course = allCourses.find(c => c.id === courseId);
+        if (!course) return;
+        // 🔒 只能改自己的课、自己模块内的课、未开始的课
+        if (course.teacher_id !== teacher.id || !cats.includes(course.category)) {
+            showToast('Vous ne pouvez modifier que vos propres cours', 'error'); return;
+        }
+        if (course.status !== 'scheduled' || course.teacher_started) {
+            showToast('Ce cours ne peut plus être modifié', 'error'); return;
+        }
+        cfExtraIds = (course.students || []).map(s => s.id);
+    }
+
+    const catSel = document.getElementById('cfCategory');
+    catSel.innerHTML = cats.map(c => `<option value="${c}">${c === 'francais' ? '🇫🇷 Français' : '📘 Civique'}</option>`).join('');
+    let initialCat = course ? course.category : (opts.category && cats.includes(opts.category) ? opts.category : (cats.includes(currentCat) ? currentCat : cats[0]));
+    catSel.value = initialCat;
+    catSel.disabled = !!course || cats.length === 1;   // 编辑时不能换科目
+
+    fillTypeOptions(initialCat, course ? course.course_type : '');
+
+    document.getElementById('cfTitle').innerHTML = course
+        ? '<i class="fas fa-edit"></i> Modifier le cours'
+        : '<i class="fas fa-calendar-plus"></i> Planifier un cours';
+
+    if (course) {
+        setCfMode(course.course_mode === 'group' ? 'group' : 'solo');
+        cfSelected = cfExtraIds.slice();
+        refreshCfStudents();
+        if (course.course_mode !== 'group') document.getElementById('cfStudentSolo').value = cfExtraIds[0] || '';
+        const d = new Date(course.start_time);
+        document.getElementById('cfStart').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        document.getElementById('cfDuration').value = course.duration || 2;
+        document.getElementById('cfLocation').value = course.location || '';
+        document.getElementById('cfMaterial').value = course.material_link || '';
+        document.getElementById('cfNotes').value = course.notes || '';
+        document.getElementById('cfMeeting').value = course.meeting_link || '';
+    } else {
+        setCfMode('solo');
+        if (opts.studentId) cfSelected = [opts.studentId];
+        refreshCfStudents();
+        if (opts.studentId) document.getElementById('cfStudentSolo').value = opts.studentId;
+        document.getElementById('cfDuration').value = 2;
+    }
+
+    document.getElementById('courseFormModal').style.display = 'flex';
+
+    if (!document.getElementById('cfMeeting').value) {
+        const link = await getTeacherMeetLink();
+        const input = document.getElementById('cfMeeting');
+        if (link && !input.value) input.value = link;
+    }
+}
+window.openCourseForm = openCourseForm;
+
+// ---- 课时增减（优先调用数据库原子函数 adjust_user_credit） ----
+let creditRpcAvailable = true;
+async function adjustStudentCredit(studentId, delta, category) {
+    if (!studentId || !delta) return true;
+    const supabase = window.supabaseAuth.getSupabaseClient();
+    const field = category === 'civique' ? 'credit' : 'french_credit';
+
+    if (creditRpcAvailable) {
+        const { error } = await supabase.rpc('adjust_user_credit', {
+            p_user_id: String(studentId), p_field: field, p_delta: delta
+        });
+        if (!error) return true;
+        const missing = error.code === 'PGRST202' || error.code === '42883' ||
+            /could not find the function|does not exist/i.test(error.message || '');
+        if (!missing) { console.error('❌ adjust_user_credit 失败:', error.message); return false; }
+        creditRpcAvailable = false;
+        console.warn('⚠️ adjust_user_credit 不存在，回退到非原子方式');
+    }
+
+    const { data: u, error: fetchErr } = await supabase.from('users').select(field).eq('id', studentId).maybeSingle();
+    if (fetchErr || !u) return false;
+    const newVal = Math.max(0, (u[field] || 0) + delta);
+    const { error: updErr } = await supabase.from('users').update({ [field]: newVal }).eq('id', studentId);
+    if (updErr) { console.error('❌ 更新 credit 失败:', updErr.message); return false; }
+    return true;
+}
+
+// 删除老师「未被预定」且与新课冲突的空闲时间段（与管理员一致，仅限自己的）
+async function removeConflictingAvailabilities(startTimeStr, duration) {
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const newStart = new Date(startTimeStr).getTime();
+        const newEnd = newStart + (duration || 2) * 3600000;
+        const { data: slots, error } = await supabase
+            .from('teacher_availabilities')
+            .select('id, start_time, end_time, status, course_id')
+            .eq('teacher_id', teacher.id)
+            .eq('status', 'available')
+            .gt('end_time', new Date().toISOString());
+        if (error || !slots) return 0;
+        const ids = slots.filter(s => !s.course_id &&
+            newStart < new Date(s.end_time).getTime() && newEnd > new Date(s.start_time).getTime()).map(s => s.id);
+        if (ids.length === 0) return 0;
+        const { data: deleted } = await supabase
+            .from('teacher_availabilities').delete().in('id', ids).eq('status', 'available').select('id');
+        return (deleted || []).length;
+    } catch (e) {
+        console.warn('⚠️ 清理冲突空闲失败:', e.message);
+        return 0;
+    }
+}
+
+async function handleCourseFormSubmit(e) {
+    e.preventDefault();
+    const warn = document.getElementById('cfWarn');
+    warn.classList.add('hidden');
+
+    const id = document.getElementById('cfCourseId').value;
+    const category = document.getElementById('cfCategory').value;
+    const courseType = document.getElementById('cfType').value;
+    const startLocal = document.getElementById('cfStart').value;
+    const duration = parseFloat(document.getElementById('cfDuration').value);
+    const meetingLink = document.getElementById('cfMeeting').value.trim();
+    const mods = getTeacherModules();
+
+    // ---------- 1. 权限与基础校验 ----------
+    if (!mods.includes(category)) { showToast('Vous ne pouvez planifier que dans vos matières', 'error'); return; }
+    if (!isValidTypeFor(category, courseType)) { showToast('Choisissez un type de cours valide', 'error'); return; }
+    if (!duration || duration <= 0 || duration > 8) { showToast('Durée invalide', 'error'); return; }
+    const startTimeStr = normalizeLocalDateTime(startLocal);
+    if (!startTimeStr) { showToast('Date invalide', 'error'); return; }
+    if (new Date(startTimeStr) <= new Date()) { showToast('La date doit être dans le futur', 'error'); return; }
+    if (!meetingLink) { showToast('Renseignez votre lien Google Meet', 'error'); return; }
+
+    let oldCourse = null;
+    if (id) {
+        oldCourse = allCourses.find(c => c.id === id);
+        if (!oldCourse || oldCourse.teacher_id !== teacher.id || !mods.includes(oldCourse.category)) {
+            showToast('Vous ne pouvez modifier que vos propres cours', 'error'); return;
+        }
+        if (oldCourse.status !== 'scheduled' || oldCourse.teacher_started) {
+            showToast('Ce cours ne peut plus être modifié', 'error'); return;
+        }
+        if (oldCourse.category !== category) { showToast('La matière ne peut pas être modifiée', 'error'); return; }
+    }
+
+    // ---------- 2. 学生 ----------
+    let studentIds;
+    if (cfMode === 'solo') {
+        const sid = document.getElementById('cfStudentSolo').value;
+        if (!sid) { showToast('Choisissez un élève', 'error'); return; }
+        studentIds = [sid];
+    } else {
+        studentIds = cfSelected.slice();
+        if (studentIds.length === 0) { showToast('Sélectionnez au moins un élève', 'error'); return; }
+    }
+    const allowedIds = getCandidateStudents(category).map(s => s.id);
+    if (studentIds.some(sid => !allowedIds.includes(sid))) {
+        showToast('Élève non autorisé', 'error'); return;
+    }
+
+    // ---------- 3. 冲突检查（仅自己的课程） ----------
+    const startTs = new Date(startTimeStr).getTime();
+    const endTs = startTs + duration * 3600000;
+    const conflict = allCourses.some(c => {
+        if (c.teacher_id !== teacher.id || c.status === 'cancelled') return false;
+        if (id && c.id === id) return false;
+        const cs = new Date(c.start_time).getTime();
+        return startTs < cs + (c.duration || 2) * 3600000 && endTs > cs;
+    });
+    if (conflict) {
+        warn.textContent = '⚠️ Vous avez déjà un cours sur ce créneau.';
+        warn.classList.remove('hidden');
+        showToast('Conflit d\'horaire', 'error');
+        return;
+    }
+
+    showLoading();
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const field = category === 'civique' ? 'credit' : 'french_credit';
+
+        // ---------- 4. 旧学生（编辑时） ----------
+        let oldIds = [];
+        const oldDur = oldCourse ? (oldCourse.duration || 2) : 0;
+        if (oldCourse) {
+            const { data: oldCs } = await supabase.from('course_students').select('student_id').eq('course_id', id);
+            oldIds = (oldCs || []).map(r => r.student_id);
+            if (oldIds.length === 0 && oldCourse.student_id) oldIds = [oldCourse.student_id];
+        }
+
+        // ---------- 5. 课时检查（实时读取；不足则禁止，老师无权透支/归零） ----------
+        const { data: fresh, error: freshErr } = await supabase
+            .from('users').select('id, name, credit, french_credit').in('id', studentIds);
+        if (freshErr) throw freshErr;
+        const freshMap = {};
+        (fresh || []).forEach(u => { freshMap[u.id] = u; });
+
+        const short = [];
+        for (const sid of studentIds) {
+            const stu = freshMap[sid];
+            if (!stu) { throw new Error('Élève introuvable'); }
+            const need = oldIds.includes(sid) ? Math.max(0, duration - oldDur) : duration;
+            const cur = stu[field] || 0;
+            if (need > cur) short.push(`• ${stu.name} : ${cur}h disponibles, ${need}h nécessaires`);
+        }
+        if (short.length) {
+            hideLoading();
+            alert('⚠️ Crédits insuffisants :\n\n' + short.join('\n') + '\n\nContactez l\'administrateur pour recharger le solde.');
+            return;
+        }
+
+        // ---------- 6. 写入课程 ----------
+        const data = {
+            category: category,
+            course_mode: cfMode,
+            course_type: courseType,
+            student_id: studentIds[0],
+            teacher_id: teacher.id,              // 🔒 固定为自己
+            start_time: startTimeStr,
+            duration: duration,
+            location: document.getElementById('cfLocation').value.trim() || null,
+            material_link: document.getElementById('cfMaterial').value.trim() || null,
+            meeting_link: meetingLink,
+            notes: document.getElementById('cfNotes').value.trim() || null,
+            status: 'scheduled',
+            max_students: cfMode === 'group' ? studentIds.length : 1
+        };
+
+        let courseRow;
+        let oldRowBackup = null;
+        if (id) {
+            oldRowBackup = {
+                course_mode: oldCourse.course_mode, course_type: oldCourse.course_type,
+                student_id: oldCourse.student_id, start_time: oldCourse.start_time,
+                duration: oldCourse.duration, location: oldCourse.location,
+                material_link: oldCourse.material_link, meeting_link: oldCourse.meeting_link,
+                notes: oldCourse.notes, max_students: oldCourse.max_students
+            };
+            data.updated_at = new Date().toISOString();
+            const upd = await supabase.from('courses_v2').update(data)
+                .eq('id', id).eq('teacher_id', teacher.id).select().single();
+            if (upd.error) throw upd.error;
+            courseRow = upd.data;
+            await supabase.from('course_students').delete().eq('course_id', id);
+        } else {
+            data.created_at = new Date().toISOString();
+            const ins = await supabase.from('courses_v2').insert([data]).select().single();
+            if (ins.error) throw ins.error;
+            courseRow = ins.data;
+        }
+
+        const { error: csErr } = await supabase.from('course_students')
+            .insert(studentIds.map(sid => ({ course_id: courseRow.id, student_id: sid })));
+        if (csErr) {
+            // 回滚：避免“没有学生的课程”
+            if (!id) {
+                await supabase.from('courses_v2').delete().eq('id', courseRow.id);
+            } else {
+                await supabase.from('courses_v2').update(oldRowBackup).eq('id', id);
+                if (oldIds.length) {
+                    await supabase.from('course_students').insert(oldIds.map(sid => ({ course_id: id, student_id: sid })));
+                }
+            }
+            throw new Error('Échec de l\'association élèves (' + csErr.message + ')');
+        }
+
+        // ---------- 7. 退旧课时 + 扣新课时 ----------
+        let creditFail = 0;
+        for (const sid of oldIds) {
+            if (!(await adjustStudentCredit(sid, oldDur, category))) creditFail++;
+        }
+        for (const sid of studentIds) {
+            if (!(await adjustStudentCredit(sid, -duration, category))) creditFail++;
+        }
+
+        // ---------- 8. 清理冲突的空闲时间段 ----------
+        const removed = await removeConflictingAvailabilities(startTimeStr, duration);
+
+        // ---------- 9. 邮件通知（老师 + 学生，与管理员一致） ----------
+        let emailResult = null;
+        try {
+            emailResult = await sendCourseEmailNotification(courseRow.id, id ? 'update' : 'create');
+        } catch (emailErr) {
+            console.warn('⚠️ 邮件发送异常:', emailErr.message);
+        }
+
+        closeAllModals();
+        await loadAllData();
+
+        let msg = id ? 'Cours modifié ✓' : 'Cours planifié ✓ (crédits déduits)';
+        if (removed > 0) msg += ` — ${removed} créneau(x) libre(s) supprimé(s)`;
+        msg += emailSuffix(emailResult);
+        if (creditFail > 0) {
+            showToast(msg + ' ⚠️ Mise à jour des crédits incomplète, vérifiez avec l\'administrateur', 'warning');
+        } else {
+            showToast(msg, emailHasProblem(emailResult) ? 'warning' : 'success');
+        }
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur: ' + err.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// ============================================================
+// 📧 邮件通知（与管理员端完全一致：同一套 EmailJS 账号与模板，老师 + 学生都会收到）
+// ============================================================
+const EMAILJS_COURSE = {
+    PUBLIC_KEY: 'c2dTn19suzx4VxUu6',
+    SERVICE_ID: 'service_64o8j3r',
+    TEACHER_TEMPLATE_ID: 'template_m97muhh',
+    STUDENT_TEMPLATE_ID: 'template_f6nsc21'
+};
+let emailjsLoaded = false;
+
+function loadEmailJS() {
+    return new Promise((resolve) => {
+        if (typeof emailjs !== 'undefined') { emailjsLoaded = true; resolve(); return; }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+        script.onload = () => { emailjsLoaded = true; resolve(); };
+        script.onerror = () => resolve();
+        document.head.appendChild(script);
+    });
+}
+
+function emailCiviqueTypeText(code) {
+    if (!code) return '—';
+    const map = {
+        'ec': '1️⃣ 公民考试', 'ec110': '📚 十年卡全能班', 'ec14': '🎫 四年卡全能班', 'ec1f': '🛂 入籍全能班',
+        'ec210': '📚 十年卡速成', 'ec24': '🎫 四年卡速成', 'ec2f': '🛂 入籍速成',
+        'ec310': '📚 十年卡自选', 'ec34': '🎫 四年卡自选', 'ec3f': '🛂 入籍自选',
+        'ex4': '📝 四年卡模拟考试', 'ex10': '📝 十年卡模拟考试', 'exf': '📝 入籍模拟考试'
+    };
+    return map[code] || code;
+}
+function emailFrenchTypeText(code) {
+    const map = {
+        'beginner': '🌱 Débutant', 'intermediate': '📈 Intermédiaire', 'advanced': '🎯 Avancé',
+        'business': '💼 Affaires', 'delf': '📝 DELF', 'dalf': '📝 DALF',
+        'tcf': '📝 TCF', 'tcf_irn': '📝 TCF IRN'
+    };
+    return map[code] || code || '—';
+}
+
+function formatDateForEmail(dateStr) {
+    if (!dateStr) return { date: '—', time: '—' };
+    try {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return { date: '—', time: '—' };
+        return {
+            date: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(),
+            time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+        };
+    } catch (e) { return { date: '—', time: '—' }; }
+}
+function formatDateForSubject(dateStr) {
+    try {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) { return ''; }
+}
+function formatEndTimeForEmail(course) {
+    try {
+        const end = course.end_time ? new Date(course.end_time)
+            : new Date(new Date(course.start_time).getTime() + (course.duration || 2) * 3600000);
+        return String(end.getHours()).padStart(2, '0') + ':' + String(end.getMinutes()).padStart(2, '0');
+    } catch (e) { return ''; }
+}
+function ensureCourseInList(list, course, mustInclude) {
+    const arr = (list || []).slice();
+    if (mustInclude && course && course.status !== 'cancelled'
+        && new Date(course.start_time).getTime() >= Date.now()
+        && !arr.some(c => String(c.id) === String(course.id))) {
+        arr.push(course);
+    }
+    arr.sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+    return arr;
+}
+function formatUpcomingCoursesForEmail(courses) {
+    if (!courses || courses.length === 0) return '✅ Aucun cours à venir.';
+    let formatted = '';
+    courses.forEach((course, index) => {
+        const { date, time } = formatDateForEmail(course.start_time);
+        const typeName = course.category === 'civique' ? emailCiviqueTypeText(course.course_type) : emailFrenchTypeText(course.course_type);
+        formatted += (index + 1) + '. ' + date + ' ' + time + '–' + formatEndTimeForEmail(course) + ' | ' + typeName + ' | ' + (course.duration || 2) + 'h'
+            + (course.meeting_link ? ' | ' + course.meeting_link : '') + '\n';
+    });
+    return formatted;
+}
+
+async function getUpcomingCoursesForUser(userId, userType, excludeCourseId) {
+    try {
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        if (!supabase) return [];
+        let query = supabase.from('courses_v2').select('*')
+            .eq('status', 'scheduled').gte('start_time', new Date().toISOString())
+            .order('start_time', { ascending: true });
+
+        if (userType === 'teacher') {
+            query = query.eq('teacher_id', userId);
+        } else {
+            const { data: csList } = await supabase.from('course_students').select('course_id').eq('student_id', userId);
+            const { data: legacy } = await supabase.from('courses_v2').select('id').eq('student_id', userId);
+            const allIds = [...new Set([...(csList || []).map(x => x.course_id), ...(legacy || []).map(x => x.id)])];
+            if (allIds.length === 0) return [];
+            query = query.in('id', allIds);
+        }
+        if (excludeCourseId) query = query.neq('id', excludeCourseId);
+        const { data, error } = await query;
+        return error ? [] : (data || []);
+    } catch (e) { return []; }
+}
+
+// action: 'create' | 'update' | 'cancel'
+async function sendCourseEmailNotification(courseId, action) {
+    try {
+        if (typeof emailjs === 'undefined') await loadEmailJS();
+        if (typeof emailjs === 'undefined') return { success: false, skipped: true, reason: 'emailjs_unavailable' };
+        try { emailjs.init(EMAILJS_COURSE.PUBLIC_KEY); } catch (e) {}
+
+        const supabase = window.supabaseAuth.getSupabaseClient();
+        const { data: course, error } = await supabase.from('courses_v2').select('*').eq('id', courseId).maybeSingle();
+        if (error || !course) return { success: false, skipped: true, reason: 'course_not_found' };
+
+        const { data: courseStudents } = await supabase.from('course_students').select('student_id').eq('course_id', courseId);
+        let studentIds = (courseStudents || []).map(cs => cs.student_id);
+        if (studentIds.length === 0 && course.student_id) studentIds = [course.student_id];
+
+        const userIds = [course.teacher_id, ...studentIds].filter(Boolean);
+        if (userIds.length === 0) return { success: false, skipped: true, reason: 'no_users' };
+
+        const { data: users } = await supabase.from('users').select('id, name, email').in('id', userIds);
+        const userMap = {};
+        (users || []).forEach(u => { userMap[u.id] = u; });
+
+        const teacherUser = userMap[course.teacher_id] || null;
+        const students = studentIds.map(id => userMap[id]).filter(Boolean);
+        const studentsWithEmail = students.filter(s => s.email && s.email.trim() !== '');
+        const hasTeacherEmail = teacherUser && teacherUser.email && teacherUser.email.trim() !== '';
+        if (!hasTeacherEmail && studentsWithEmail.length === 0) return { success: false, skipped: true, reason: 'no_email' };
+
+        const actionLabel = { create: 'créé', update: 'modifié', cancel: 'annulé', complete: 'terminé', delete: 'supprimé' }[action] || action;
+        const { date, time } = formatDateForEmail(course.start_time);
+        const courseTypeName = course.category === 'civique' ? emailCiviqueTypeText(course.course_type) : emailFrenchTypeText(course.course_type);
+        const categoryLabel = course.category === 'francais' ? '🇫🇷 Français' : '📘 Civique';
+
+        let meetingLink = course.meeting_link || '';
+        if (!meetingLink && course.teacher_id) {
+            try {
+                const { data: ml } = await supabase.from('teacher_meeting_links').select('meeting_link')
+                    .eq('teacher_id', course.teacher_id).maybeSingle();
+                meetingLink = (ml && ml.meeting_link) || '';
+            } catch (e) {}
+        }
+        const endTime = formatEndTimeForEmail(course);
+        const subjectCategory = course.category === 'francais' ? 'Français' : 'Civique';
+        const subjectText = '📚 Cours ' + actionLabel + ' (' + subjectCategory + ') – '
+            + (formatDateForSubject(course.start_time) || date) + ' à ' + time;
+
+        const shouldExclude = (action === 'cancel' || action === 'delete' || action === 'complete');
+        const includeMeetingLink = !(action === 'cancel' || action === 'delete');
+        const meetingLinkForEmail = includeMeetingLink ? (meetingLink || '-') : '';
+        const meetingBlock = (includeMeetingLink && meetingLink)
+            ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:22px;">'
+              + '<tr><td align="center" style="background:#004080; border-radius:8px;">'
+              + '<a href="' + escapeHtml(meetingLink) + '" style="display:block; padding:15px 12px; font-size:16px; font-weight:700; color:#ffffff; text-decoration:none;">🔗 Rejoindre le cours (Meet)</a>'
+              + '</td></tr></table>'
+            : '';
+
+        let sentCount = 0;
+        const errors = [];
+
+        if (!hasTeacherEmail) errors.push('teacher: email introuvable');
+        if (hasTeacherEmail) {
+            let teacherCourses = '✅ Aucun cours à venir.';
+            try {
+                const list = await getUpcomingCoursesForUser(teacherUser.id, 'teacher', shouldExclude ? courseId : null);
+                teacherCourses = formatUpcomingCoursesForEmail(ensureCourseInList(list, course, !shouldExclude));
+            } catch (e) {}
+            try {
+                await emailjs.send(EMAILJS_COURSE.SERVICE_ID, EMAILJS_COURSE.TEACHER_TEMPLATE_ID, {
+                    to_email: teacherUser.email,
+                    to_name: teacherUser.name || 'Enseignant',
+                    teacher_name: teacherUser.name || 'Enseignant',
+                    action: actionLabel,
+                    course_type: courseTypeName,
+                    course_category: categoryLabel,
+                    date: date, time: time, end_time: endTime,
+                    meeting_link: meetingLinkForEmail,
+                    duration: course.duration || 2,
+                    student_name: students.map(s => s.name).join(', ') || '-',
+                    student_email: studentsWithEmail.map(s => s.email).join(', ') || '-',
+                    upcoming_courses: teacherCourses,
+                    subject: subjectText
+                }, EMAILJS_COURSE.PUBLIC_KEY);
+                sentCount++;
+            } catch (e) {
+                const detail = (e && (e.text || e.message)) || String(e);
+                console.error('❌ 发老师邮件失败:', detail);
+                errors.push('teacher [' + (e && e.status) + ']: ' + detail);
+            }
+        }
+
+        for (const student of studentsWithEmail) {
+            await new Promise(r => setTimeout(r, 1200));
+            let studentCourses = '✅ Aucun cours à venir.';
+            try {
+                const list = await getUpcomingCoursesForUser(student.id, 'student', shouldExclude ? courseId : null);
+                studentCourses = formatUpcomingCoursesForEmail(ensureCourseInList(list, course, !shouldExclude));
+            } catch (e) {}
+            try {
+                await emailjs.send(EMAILJS_COURSE.SERVICE_ID, EMAILJS_COURSE.STUDENT_TEMPLATE_ID, {
+                    to_email: student.email,
+                    to_name: student.name || 'Élève',
+                    student_name: student.name || 'Élève',
+                    action: actionLabel,
+                    course_type: courseTypeName,
+                    course_category: categoryLabel,
+                    date: date, time: time, end_time: endTime,
+                    meeting_link: meetingLinkForEmail,
+                    meeting_block: meetingBlock,
+                    duration: course.duration || 2,
+                    teacher_name: teacherUser ? teacherUser.name : '-',
+                    teacher_email: teacherUser ? (teacherUser.email || '-') : '-',
+                    upcoming_courses: studentCourses,
+                    subject: subjectText
+                }, EMAILJS_COURSE.PUBLIC_KEY);
+                sentCount++;
+            } catch (e) {
+                const detail = (e && (e.text || e.message)) || String(e);
+                console.error('❌ 发学生邮件失败:', student.email, detail);
+                errors.push('student ' + student.email + ' [' + (e && e.status) + ']: ' + detail);
+            }
+        }
+
+        return { success: sentCount > 0, sentCount, skipped: false, errors: errors.length ? errors : undefined };
+    } catch (err) {
+        console.error('❌ 邮件发送异常:', err);
+        return { success: false, error: err.message };
+    }
+}
+
+function emailSuffix(r) {
+    if (r && r.errors && r.errors.length > 0) {
+        console.warn('📧 邮件发送问题:', r.errors);
+        return (r.sentCount > 0 ? ' — 📧 ' + r.sentCount + ' e-mail(s) envoyé(s)' : '') + ' — ⚠️ ' + r.errors.join(' | ');
+    }
+    if (r && r.sentCount > 0) return ' — 📧 ' + r.sentCount + ' e-mail(s) envoyé(s)';
+    if (r && (r.skipped || r.error)) return ' — ⚠️ e-mail non envoyé';
+    return '';
+}
+function emailHasProblem(r) {
+    return !!(r && (r.skipped || r.error || (r.errors && r.errors.length)));
+}
+
+function bindStudentAndScheduleEvents() {
+    // 汉堡菜单开/关；点击菜单外部自动收起
+    const navEl = document.getElementById('tabsNav');
+    const menuBtn = document.getElementById('menuToggle');
+    if (navEl && menuBtn) {
+        menuBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = navEl.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', e => {
+            if (!navEl.contains(e.target)) {
+                navEl.classList.remove('open');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    document.getElementById('studentSearch').addEventListener('input', e => {
+        studentSearchTerm = e.target.value || '';
+        renderStudents();
+    });
+
+    const addBtn = document.getElementById('addCourseBtn');
+    if (addBtn) addBtn.addEventListener('click', () => openCourseForm(null, { category: currentCat }));
+
+    document.getElementById('studentFilters').addEventListener('click', e => {
+        const btn = e.target.closest('.stu-chip');
+        if (!btn) return;
+        if (btn.dataset.group === 'status') studentStatusFilter = btn.dataset.value;
+        else studentCatFilter = btn.dataset.value;
+        renderStudents();
+    });
+
+    document.getElementById('courseForm').addEventListener('submit', handleCourseFormSubmit);
+
+    document.getElementById('cfCategory').addEventListener('change', e => {
+        fillTypeOptions(e.target.value, '');
+        refreshCfStudents();
+    });
+    document.querySelectorAll('#courseFormModal .mode-switch button').forEach(b => {
+        b.addEventListener('click', () => setCfMode(b.dataset.mode));
+    });
+    document.getElementById('cfGroupList').addEventListener('change', e => {
+        if (!e.target.matches('input[type="checkbox"]')) return;
+        const v = e.target.value;
+        cfSelected = e.target.checked ? [...new Set([...cfSelected, v])] : cfSelected.filter(x => x !== v);
+        updateCfSelCount();
+    });
+    document.getElementById('cfGroupSearch').addEventListener('input', e => {
+        const term = (e.target.value || '').toLowerCase();
+        document.querySelectorAll('#cfGroupList .stu-pick').forEach(el => {
+            el.style.display = (el.dataset.name || '').includes(term) ? 'flex' : 'none';
+        });
+    });
+}
+
+</script>
+</body>
+</html>

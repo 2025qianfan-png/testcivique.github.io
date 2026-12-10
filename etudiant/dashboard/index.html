@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Tableau de bord · Mille Voiles</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/supabase-config.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #004080;
+            --primary-light-blue: #0066cc;
+            --primary-yellow: #ffd633;
+            --dark-gray: #333333;
+            --medium-gray: #666666;
+            --light-gray: #f5f7fa;
+            --white: #ffffff;
+            --green: #27ae60;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --purple: #6c5ce7;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: var(--dark-gray);
+            background: #f0f2f5;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container { max-width: 1400px; margin: 0 auto; }
+
+        .dashboard-header {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 18px 28px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .dashboard-header .logo h1 {
+            font-size: 1.4rem;
+            color: var(--primary-blue);
+            font-family: 'Montserrat', sans-serif;
+        }
+        .dashboard-header .logo h1 i { color: var(--primary-yellow); }
+
+        .dashboard-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--primary-blue);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge.orange { background: var(--orange); }
+        .badge.green { background: var(--green); }
+
+        .lang-toggle {
+            display: flex;
+            gap: 3px;
+            background: #e8ecf1;
+            padding: 3px;
+            border-radius: 50px;
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            color: var(--medium-gray);
+            transition: var(--transition);
+        }
+        .lang-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,64,128,0.25);
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Montserrat', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+        .btn-primary { background: var(--primary-blue); color: white; }
+        .btn-primary:hover { background: var(--primary-light-blue); }
+        .btn-yellow { background: var(--primary-yellow); color: var(--primary-blue); }
+        .btn-yellow:hover { background: #ffe066; }
+        .btn-outline { background: transparent; color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+        .btn-outline:hover { background: var(--primary-blue); color: white; }
+        .btn-danger { background: var(--red); color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: var(--green); color: white; }
+        .btn-success:hover { background: #229954; }
+        .btn-sm { padding: 5px 14px; border-radius: 50px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: var(--transition); font-family: 'Montserrat', sans-serif; border: none; }
+        .btn-sm:hover { transform: translateY(-2px); }
+        .btn-lg { padding: 14px 40px; font-size: 1.05rem; border-radius: 50px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+        .stat-card .stat-icon { font-size: 1.8rem; margin-bottom: 6px; }
+        .stat-card .stat-number { font-size: 1.8rem; font-weight: 700; font-family: 'Montserrat', sans-serif; }
+        .stat-card .stat-label { color: var(--medium-gray); font-size: 0.8rem; margin-top: 4px; }
+        .stat-card.blue .stat-number { color: var(--primary-blue); }
+        .stat-card.green .stat-number { color: var(--green); }
+        .stat-card.red .stat-number { color: var(--red); }
+        .stat-card.orange .stat-number { color: var(--orange); }
+        .stat-card.purple .stat-number { color: var(--purple); }
+
+        .tabs-container {
+            display: flex;
+            gap: 5px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 5px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            color: var(--medium-gray);
+            font-family: 'Montserrat', sans-serif;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+        .tab-btn:hover { background: var(--light-gray); color: var(--primary-blue); }
+        .tab-btn.active { background: var(--primary-blue); color: white; box-shadow: 0 4px 15px rgba(0,64,128,0.3); }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            margin-bottom: 28px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+        .table-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 420px;
+        }
+        .table-container h2 {
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+            margin-bottom: 16px;
+            font-family: 'Montserrat', sans-serif;
+            flex-shrink: 0;
+        }
+
+        /* 🔥 表格滚动容器 - 修复 */
+        .table-scroll-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            max-height: 320px;
+            min-height: 200px;
+            position: relative;
+            border: 1px solid #eef2f7;
+            border-radius: 8px;
+        }
+
+        .table-scroll-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .table-scroll-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .table-scroll-wrapper thead {
+            background: var(--primary-blue);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table-scroll-wrapper thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            background: var(--primary-blue);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .table-scroll-wrapper thead th:first-child { border-radius: 8px 0 0 0; }
+        .table-scroll-wrapper thead th:last-child { border-radius: 0 8px 0 0; }
+
+        .table-scroll-wrapper tbody tr {
+            border-bottom: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+        .table-scroll-wrapper tbody tr:hover { background: #f8f9fa; }
+        .table-scroll-wrapper tbody td {
+            padding: 10px 14px;
+            vertical-align: middle;
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        .status-badge.passed { background: rgba(39,174,96,0.15); color: var(--green); }
+        .status-badge.failed { background: rgba(231,76,60,0.15); color: var(--red); }
+
+        .score-high { color: var(--green); font-weight: 700; }
+        .score-medium { color: var(--orange); font-weight: 700; }
+        .score-low { color: var(--red); font-weight: 700; }
+
+        .chart-box {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            min-height: 340px;
+        }
+        .chart-box h3 {
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            min-height: 260px;
+            height: 260px;
+        }
+        #scoreChart {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 260px;
+        }
+
+        .streak-banner {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: var(--dark-gray);
+            padding: 14px 22px;
+            border-radius: var(--border-radius);
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 20px rgba(243, 156, 18, 0.3);
+            animation: pulse-banner 2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        .streak-banner.show { display: flex; }
+        @keyframes pulse-banner {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+        }
+        .streak-banner i { font-size: 1.6rem; color: var(--primary-blue); }
+        .streak-banner .badge-ready {
+            background: var(--green);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        .quiz-wrapper { max-width: 860px; margin: 0 auto; }
+        .quiz-container {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 36px 40px;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid rgba(0,64,128,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-yellow), var(--primary-blue));
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .quiz-header .quiz-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+        }
+        .quiz-header .quiz-title i { color: var(--primary-yellow); margin-right: 8px; }
+        .quiz-header .quiz-progress {
+            font-size: 0.85rem;
+            color: var(--medium-gray);
+            background: var(--light-gray);
+            padding: 6px 20px;
+            border-radius: 50px;
+        }
+        .quiz-header .quiz-progress strong { color: var(--primary-blue); font-size: 1rem; }
+
+        .quiz-meta-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .quiz-meta-tags .tag {
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tag-theme { background: var(--primary-blue); color: white; }
+        .tag-difficulty-easy { background: #dcfce7; color: #166534; }
+        .tag-difficulty-medium { background: #fef3c7; color: #92400e; }
+        .tag-difficulty-hard { background: #fee2e2; color: #991b1b; }
+        .tag-wrong { background: #fee2e2; color: var(--red); }
+
+        .quiz-question-number {
+            font-weight: 600;
+            color: var(--primary-blue);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .quiz-question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--dark-gray);
+            line-height: 1.8;
+            padding: 18px 22px;
+            background: var(--light-gray);
+            border-radius: 14px;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .quiz-options .option-btn {
+            padding: 16px 22px;
+            border: 2px solid #e8ecf1;
+            border-radius: 14px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-family: 'Open Sans', sans-serif;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .quiz-options .option-btn:hover:not(.disabled) {
+            border-color: var(--primary-blue);
+            background: #f0f6ff;
+            transform: translateX(6px);
+        }
+        .quiz-options .option-btn .letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            background: var(--light-gray);
+            color: var(--medium-gray);
+            transition: var(--transition);
+        }
+        .quiz-options .option-btn .option-text { flex: 1; }
+        .quiz-options .option-btn .result-icon { font-size: 1.3rem; opacity: 0; transition: var(--transition); }
+        .quiz-options .option-btn.correct {
+            border-color: var(--green);
+            background: rgba(39,174,96,0.06);
+            box-shadow: 0 0 0 3px rgba(39,174,96,0.12);
+        }
+        .quiz-options .option-btn.correct .letter { background: var(--green); color: white; }
+        .quiz-options .option-btn.correct .result-icon { opacity: 1; color: var(--green); }
+        .quiz-options .option-btn.wrong {
+            border-color: var(--red);
+            background: rgba(231,76,60,0.06);
+            box-shadow: 0 0 0 3px rgba(231,76,60,0.12);
+        }
+        .quiz-options .option-btn.wrong .letter { background: var(--red); color: white; }
+        .quiz-options .option-btn.wrong .result-icon { opacity: 1; color: var(--red); }
+        .quiz-options .option-btn.disabled { cursor: default; }
+        .quiz-options .option-btn.disabled:hover { transform: none; }
+
+        .quiz-feedback {
+            padding: 16px 22px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.success { background: rgba(39,174,96,0.08); border: 2px solid var(--green); }
+        .quiz-feedback.error { background: rgba(231,76,60,0.08); border: 2px solid var(--red); }
+        .quiz-feedback .feedback-title { font-weight: 700; font-size: 1rem; }
+        .quiz-feedback.success .feedback-title { color: var(--green); }
+        .quiz-feedback.error .feedback-title { color: var(--red); }
+        .quiz-feedback .feedback-detail {
+            margin-top: 8px;
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-yellow);
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding-top: 4px;
+        }
+
+        .quiz-empty {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .quiz-empty .empty-icon { font-size: 4.5rem; margin-bottom: 16px; }
+
+        .filter-bar {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 14px 20px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .filter-bar label { font-weight: 600; color: var(--primary-blue); font-size: 0.85rem; }
+        .filter-bar select {
+            padding: 6px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-family: 'Open Sans', sans-serif;
+            background: white;
+            min-width: 120px;
+        }
+        .filter-bar select:focus { outline: none; border-color: var(--primary-blue); }
+        .filter-bar .filter-actions { display: flex; gap: 8px; margin-left: auto; }
+
+        .mistake-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--red);
+            transition: var(--transition);
+        }
+        .mistake-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        .mistake-card.mastered { border-left-color: var(--green); opacity: 0.85; }
+
+        .mistake-card .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .mistake-card .meta .theme-tag {
+            background: var(--primary-blue);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .mistake-card .meta .difficulty-tag {
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+        .difficulty-tag.easy { background: var(--green); }
+        .difficulty-tag.medium { background: var(--orange); }
+        .difficulty-tag.hard { background: var(--red); }
+
+        .mistake-card .question-text {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--dark-gray);
+        }
+
+        .mistake-card .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .mistake-card .options .option {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+        }
+        .mistake-card .options .option.correct {
+            background: rgba(39,174,96,0.1);
+            border-color: var(--green);
+        }
+        .mistake-card .options .option.wrong {
+            background: rgba(231,76,60,0.1);
+            border-color: var(--red);
+        }
+        .mistake-card .options .option .letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            background: var(--light-gray);
+            color: var(--medium-gray);
+        }
+        .mistake-card .options .option.correct .letter { background: var(--green); color: white; }
+        .mistake-card .options .option.wrong .letter { background: var(--red); color: white; }
+
+        .mistake-card .explanation {
+            background: rgba(255,214,51,0.1);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-yellow);
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: var(--dark-gray);
+        }
+
+        .mistake-card .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-summary-box {
+            background: var(--light-gray);
+            padding: 12px 18px;
+            border-radius: var(--border-radius);
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .empty-state i { font-size: 3.5rem; color: #dce1e9; margin-bottom: 16px; }
+        .empty-state h3 { color: var(--medium-gray); margin-bottom: 8px; font-size: 1.1rem; }
+        .empty-state p { color: var(--medium-gray); max-width: 400px; margin: 0 auto; font-size: 0.9rem; }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: var(--white);
+            padding: 12px 22px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-hover);
+            border-left: 5px solid var(--primary-blue);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 240px;
+            max-width: 400px;
+        }
+        .toast.success { border-left-color: var(--green); }
+        .toast.error { border-left-color: var(--red); }
+        .toast.warning { border-left-color: var(--orange); }
+        .toast .toast-title { font-weight: 600; font-size: 0.9rem; }
+        .toast .toast-message { font-size: 0.85rem; color: var(--medium-gray); margin-top: 2px; }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loading-spinner { display: none; text-align: center; padding: 40px; }
+        .loading-spinner .spinner {
+            border: 4px solid var(--light-gray);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .scroll-indicator {
+            text-align: center;
+            padding: 10px 0 4px 0;
+            color: var(--medium-gray);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+            user-select: none;
+            margin-top: 8px;
+        }
+        .scroll-indicator:hover {
+            color: var(--primary-blue);
+            background: var(--light-gray);
+            border-radius: 0 0 8px 8px;
+        }
+        .scroll-indicator i {
+            display: inline-block;
+            animation: bounce-down 1.5s ease-in-out infinite;
+        }
+        @keyframes bounce-down {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .dashboard-header { flex-direction: column; text-align: center; }
+            .dashboard-header .user-info { justify-content: center; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .tab-btn { padding: 8px 12px; font-size: 0.8rem; min-width: 60px; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-bar .filter-actions { margin-left: 0; justify-content: center; }
+            .two-col { grid-template-columns: 1fr; }
+            .table-scroll-wrapper { max-height: 200px; min-height: 120px; }
+            .table-container { min-height: 320px; }
+            .chart-wrapper { min-height: 200px; height: 200px; }
+            .chart-box { min-height: 280px; }
+            .quiz-container { padding: 20px 18px; }
+            .quiz-question-text { font-size: 1rem; padding: 14px 16px; }
+            .quiz-options .option-btn { padding: 12px 16px; font-size: 0.88rem; }
+            .streak-banner { flex-wrap: wrap; text-align: center; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 12px; }
+            .stat-card .stat-number { font-size: 1.4rem; }
+        }
+    
+        /* ===== 汉堡菜单 / 只读模式 / 其他适配 ===== */
+        .menu-toggle { display: none; }
+        .tabs-list { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+        .stats-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .readonly-banner {
+            background: #eef5ff; border: 1px solid #b8d4f5; color: var(--primary-blue);
+            padding: 10px 18px; border-radius: var(--border-radius); margin-bottom: 16px;
+            font-size: 0.85rem; font-weight: 600; display: none; align-items: center; gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs-container { position: relative; padding: 0; overflow: visible; }
+            .menu-toggle {
+                display: flex; align-items: center; gap: 12px; width: 100%;
+                padding: 14px 16px; border: none; background: transparent; cursor: pointer;
+                font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.95rem;
+                color: var(--primary-blue); border-radius: var(--border-radius);
+            }
+            .menu-toggle .fa-bars { font-size: 1.15rem; }
+            .menu-toggle #menuCurrent { flex: 1; text-align: left; }
+            .menu-toggle .chev { font-size: 0.8rem; color: var(--medium-gray); transition: transform 0.2s; }
+            .tabs-container.open .menu-toggle .chev { transform: rotate(180deg); }
+            .menu-toggle .menu-badge {
+                background: var(--red); color: white; border-radius: 50px; padding: 1px 9px;
+                font-size: 0.72rem; display: none;
+            }
+            .tabs-list {
+                display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+                flex-direction: column; gap: 2px; padding: 6px; background: var(--white);
+                border-radius: var(--border-radius); box-shadow: var(--shadow-hover); z-index: 50;
+            }
+            .tabs-container.open .tabs-list { display: flex; }
+            .tabs-list .tab-btn { flex: none; width: 100%; text-align: left; padding: 13px 16px; font-size: 0.92rem; }
+
+            .dashboard-header { padding: 14px 16px; gap: 10px; }
+            .dashboard-header .logo h1 { font-size: 1.2rem; }
+            .stats-two-col { grid-template-columns: 1fr; }
+            .filter-bar select { width: 100%; }
+            .mistake-card { padding: 16px; }
+            .stat-summary-box { flex-direction: column; align-items: stretch; }
+            .quiz-header { flex-direction: column; align-items: flex-start; }
+            .toast-container { left: 10px; right: 10px; top: 10px; }
+            .toast { min-width: 0; max-width: none; }
+        }
+        @media (max-width: 480px) {
+            .hdr-btn span { display: none; }
+            .hdr-btn { padding: 10px 16px; }
+            .quiz-actions .btn { flex: 1 1 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container" id="app">
+    <header class="dashboard-header">
+        <div class="logo">
+            <h1><i class="fas fa-graduation-cap"></i> Mille Voiles</h1>
+        </div>
+        <div class="user-info">
+            <span class="badge"><i class="fas fa-user"></i> <span id="studentNameDisplay">Étudiant</span></span>
+            <span class="badge orange"><i class="fas fa-tag"></i> <span id="studentTypeDisplay">-</span></span>
+            <span class="badge green"><i class="fas fa-clock"></i> <span id="daysLeftDisplay">-</span></span>
+
+            <div class="lang-toggle">
+                <button class="lang-btn active" data-lang="fr" onclick="setLang('fr')">FR</button>
+                <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+            </div>
+
+            <button class="btn btn-primary hdr-btn" title="Rafraîchir" onclick="refreshData()"><i class="fas fa-sync"></i> <span data-i18n="refresh">Rafraîchir</span></button>
+            <button class="btn btn-yellow hdr-btn" id="btnTest" title="Test" onclick="goToTest()"><i class="fas fa-pencil-alt"></i> <span data-i18n="test">Test</span></button>
+            <button class="btn btn-outline hdr-btn" id="btnHome" title="Accueil" onclick="goBackToHome()"><i class="fas fa-home"></i> <span data-i18n="home" id="btnHomeLabel">Accueil</span></button>
+        </div>
+    </header>
+
+    <div class="readonly-banner" id="readonlyBanner">
+        <i class="fas fa-eye"></i> <span data-i18n="readonlyBanner">Mode enseignant : consultation uniquement</span>
+    </div>
+
+    <div class="streak-banner" id="streakBanner">
+        <i class="fas fa-rocket"></i>
+        <span id="streakMessage">🎯 Vous avez obtenu 35/40 ou plus 5 fois de suite !</span>
+        <span class="badge-ready"><i class="fas fa-check"></i> <span id="streakReadyText">Prêt(e) pour l'examen !</span></span>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+            <div class="stat-number" id="totalTests">0</div>
+            <div class="stat-label" data-i18n="totalTests">Tests passés</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-number" id="passedTests">0</div>
+            <div class="stat-label" data-i18n="passed">Réussis</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-number" id="failedTests">0</div>
+            <div class="stat-label" data-i18n="failed">Échoués</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-number" id="averageScore">0%</div>
+            <div class="stat-label" data-i18n="avg">Moyenne</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon"><i class="fas fa-book-medical"></i></div>
+            <div class="stat-number" id="totalMistakes">0</div>
+            <div class="stat-label" data-i18n="mistakes">Erreurs totales</div>
+        </div>
+    </div>
+
+    <div class="tabs-container" id="tabsContainer">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+            <i class="fas fa-bars"></i> <span id="menuCurrent">Historique</span>
+            <span class="menu-badge" id="menuQuizBadge">0</span>
+            <i class="fas fa-chevron-down chev"></i>
+        </button>
+        <div class="tabs-list" id="tabsList">
+            <button class="tab-btn active" data-tab="history" onclick="switchTab('history')">
+                <i class="fas fa-history"></i> <span data-i18n="tabHistory">Historique</span>
+            </button>
+            <button class="tab-btn" data-tab="mistakes" onclick="switchTab('mistakes')">
+                <i class="fas fa-book-medical"></i> <span data-i18n="tabMistakes">Mes erreurs</span>
+            </button>
+            <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')" id="quizTabBtn">
+                <i class="fas fa-gamepad"></i> <span data-i18n="tabQuiz">Éliminez vos erreurs</span>
+                <span id="quizBadge" style="background:var(--red);color:white;border-radius:50%;padding:0 8px;font-size:0.7rem;margin-left:4px;display:none;">0</span>
+            </button>
+            <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">
+                <i class="fas fa-chart-pie"></i> <span data-i18n="tabStats">Statistiques</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <p style="color: var(--medium-gray);" data-i18n="loading">Chargement des données...</p>
+    </div>
+
+    <div class="tab-content active" id="tab-history">
+        <div class="two-col">
+            <div class="table-container">
+                <h2><i class="fas fa-history"></i> <span data-i18n="historyTitle">Historique des scores</span></h2>
+                <div id="historyTableContainer"></div>
+            </div>
+            <div class="chart-box">
+                <h3><i class="fas fa-chart-line"></i> <span data-i18n="chartTitle">Évolution des scores</span></h3>
+                <div class="chart-wrapper">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-content" id="tab-mistakes">
+        <div class="filter-bar" id="filterBar">
+            <label><i class="fas fa-filter"></i> <span data-i18n="filter">Filtrer</span>:</label>
+            <select id="filterTheme" onchange="applyFilters()">
+                <option value="all">Tous les thèmes</option>
+            </select>
+            <select id="filterDifficulty" onchange="applyFilters()">
+                <option value="all">Toutes difficultés</option>
+                <option value="facile">Facile</option>
+                <option value="moyen">Moyen</option>
+                <option value="difficile">Difficile</option>
+            </select>
+            <select id="filterStatus" onchange="applyFilters()">
+                <option value="all">Tous</option>
+                <option value="mastered">Maîtrisés</option>
+                <option value="not_mastered">Non maîtrisés</option>
+            </select>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()" style="padding: 6px 16px; font-size: 0.8rem;">
+                    <i class="fas fa-search"></i> <span data-i18n="apply">Appliquer</span>
+                </button>
+                <button class="btn btn-outline" onclick="resetFilters()" style="padding: 6px 16px; font-size: 0.8rem;">
+                    <i class="fas fa-times"></i> <span data-i18n="reset">Réinitialiser</span>
+                </button>
+            </div>
+        </div>
+        <div id="mistakesListContainer"></div>
+    </div>
+
+    <div class="tab-content" id="tab-quiz">
+        <div class="quiz-wrapper" id="quizContainer"></div>
+    </div>
+
+    <div class="tab-content" id="tab-stats">
+        <div class="table-container">
+            <h2><i class="fas fa-chart-pie"></i> <span data-i18n="statsTitle">Analyse détaillée</span></h2>
+            <div id="statsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// 全局变量
+// ============================================================
+let studentInfo = { name: '', type: '', id: '', daysLeft: -1 };
+let allScores = [];
+let allMistakes = [];
+let filteredMistakes = [];
+let currentLang = 'fr';
+let chartInstance = null;
+let quizQuestions = [];
+let quizIndex = 0;
+let quizAnswered = false;
+let quizLastCorrect = false;
+let readOnly = false;          // 老师查看学生 Dashboard 时为只读
+
+function esc(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ============================================================
+// 国际化
+// ============================================================
+const i18n = {
+    fr: {
+        refresh: 'Rafraîchir', test: 'Test', home: 'Accueil', close: 'Fermer',
+        readonlyBanner: 'Mode enseignant : consultation uniquement',
+        totalTests: 'Tests passés', passed: 'Réussis', failed: 'Échoués', avg: 'Moyenne', mistakes: 'Erreurs totales',
+        tabHistory: 'Historique', tabMistakes: 'Mes erreurs', tabQuiz: 'Éliminez vos erreurs', tabStats: 'Statistiques',
+        historyTitle: 'Historique des scores', chartTitle: 'Évolution des scores',
+        filter: 'Filtrer', allThemes: 'Tous les thèmes', allDifficulties: 'Toutes difficultés',
+        easy: 'Facile', medium: 'Moyen', hard: 'Difficile',
+        allStatus: 'Tous', mastered: 'Maîtrisés', notMastered: 'Non maîtrisés',
+        apply: 'Appliquer', reset: 'Réinitialiser',
+        statsTitle: 'Analyse détaillée', loading: 'Chargement des données...',
+        noData: 'Aucune donnée', noMistakes: '🎉 Aucune erreur !',
+        masteredLabel: 'Maîtrisé', toReview: 'À réviser',
+        delete: 'Supprimer', clearAll: 'Tout supprimer',
+        date: 'Date', type: 'Type', score: 'Score', status: 'Statut',
+        passedLabel: 'Réussi', failedLabel: 'Échoué',
+        totalTestsLabel: 'test(s) trouvé(s)',
+        totalTestsEnd: 'test(s) au total',
+        type_droits_obligations: 'Droits & Obligations',
+        type_annales_officielles: 'Annales officielles',
+        type_nationality: 'Nationalité',
+        type_ten_year: 'Carte résident 10 ans',
+        type_multi_year: 'Titre séjour 2-4 ans',
+        type_unknown: 'Test',
+        quizTitle: '🎮 Éliminez vos erreurs',
+        quizProgress: 'Question {current}/{total}',
+        quizCorrect: '✅ Bravo ! Question marquée comme maîtrisée !',
+        quizWrong: '❌ Oups ! Réessayez plus tard. +1 erreur',
+        quizEmpty: '🎉 Plus aucune erreur à réviser !',
+        quizEmptySub: 'Vous avez éliminé toutes vos erreurs. Continuez comme ça !',
+        quizNext: 'Question suivante',
+        quizRestart: 'Recommencer',
+        quizTheme: 'Thème',
+        quizDifficulty: 'Difficulté',
+        quizWrongCount: 'Erreurs',
+        streakTitle: '🎯 Vous avez obtenu 35/40 ou plus 5 fois de suite !',
+        streakReady: 'Prêt(e) pour l\'examen !',
+        streakCheck: 'Bravo ! Vous êtes prêt(e) pour l\'examen officiel.',
+        type_droits_obligations: 'Droits et obligations',
+        type_valeurs_republique: 'Valeurs de la République',
+        type_institutions: 'Institutions',
+        type_vie_pratique: 'Vie pratique',
+        type_culture_francaise: 'Culture française',
+        type_situation_module: 'Mises en situation'
+    },
+    zh: {
+        refresh: '刷新', test: '测试', home: '首页', close: '关闭',
+        readonlyBanner: '老师模式：仅供查看',
+        totalTests: '测试次数', passed: '通过', failed: '未通过', avg: '平均分', mistakes: '总错题数',
+        tabHistory: '历史记录', tabMistakes: '我的错题', tabQuiz: '错题消消乐', tabStats: '统计分析',
+        historyTitle: '成绩历史', chartTitle: '分数变化',
+        filter: '筛选', allThemes: '所有主题', allDifficulties: '所有难度',
+        easy: '简单', medium: '中等', hard: '困难',
+        allStatus: '全部', mastered: '已掌握', notMastered: '未掌握',
+        apply: '应用', reset: '重置',
+        statsTitle: '详细分析', loading: '加载数据中...',
+        noData: '暂无数据', noMistakes: '🎉 没有错题！',
+        masteredLabel: '已掌握', toReview: '待复习',
+        delete: '删除', clearAll: '全部删除',
+        date: '日期', type: '类型', score: '分数', status: '状态',
+        passedLabel: '通过', failedLabel: '未通过',
+        totalTestsLabel: '次测试',
+        totalTestsEnd: '次测试共',
+        type_droits_obligations: '权利与义务',
+        type_annales_officielles: '官方真题',
+        type_nationality: '国籍',
+        type_ten_year: '10年居留卡',
+        type_multi_year: '2-4年居留',
+        type_unknown: '测试',
+        quizTitle: '🎮 错题消消乐',
+        quizProgress: '第 {current}/{total} 题',
+       quizCorrect: '✅ 太棒了！本题已标记为已掌握！',
+        quizWrong: '❌ 哎呀！再练练吧。错误次数 +1',
+        quizEmpty: '🎉 没有需要复习的错题了！',
+        quizEmptySub: '您已消灭所有错题，继续保持！',
+        quizNext: '下一题',
+        quizRestart: '重新开始',
+        quizTheme: '主题',
+        quizDifficulty: '难度',
+        quizWrongCount: '错误次数',
+        streakTitle: '🎯 您已连续5次获得35/40或以上！',
+        streakReady: '准备报名考试！',
+        streakCheck: '太棒了！您已经准备好参加正式考试了。',
+        type_droits_obligations: '权利与义务',
+        type_valeurs_republique: '共和国价值观',
+        type_institutions: '政治机构',
+        type_vie_pratique: '实际生活',
+        type_culture_francaise: '法国文化',
+        type_situation_module: '情景题'
+    }
+};
+
+function t(key) { return i18n[currentLang]?.[key] || key; }
+
+function getTestTypeName(type) {
+    if (!type) return t('type_unknown');
+    const map = {
+        'droits_obligations': 'type_droits_obligations',
+        'annales_officielles': 'type_annales_officielles',
+        'nationality': 'type_nationality',
+        'ten_year': 'type_ten_year',
+        'multi_year': 'type_multi_year',
+         'droits_obligations': 'type_droits_obligations',   // 权利与义务
+        'valeurs_republique': 'type_valeurs_republique',   // 共和国价值观
+        'institutions': 'type_institutions',               // 政治机构
+        'vie_pratique': 'type_vie_pratique',               // 实际生活
+        'culture_francaise': 'type_culture_francaise',     // 历史与文化
+        'situation_module': 'type_situation_module',       // 情景题
+    };
+    const key = map[type] || 'type_unknown';
+    return t(key);
+}
+
+function setLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[lang]?.[key]) el.textContent = i18n[lang][key];
+    });
+    renderHistoryTable();
+    renderMistakesList();
+    renderStatsTab();
+    renderChart();
+    // 正在看答题反馈时不重画（否则反馈会丢），其余情况刷新语言
+    if (!quizAnswered) {
+        if (quizQuestions.length === 0 || quizIndex >= quizQuestions.length) renderQuiz();
+        else renderQuizQuestion();
+    }
+    updateFilterOptionsText();
+    updateStatsLabels();
+    updateQuizBadge();
+    checkStreak();
+    updateMenuLabel();
+}
+
+function updateFilterOptionsText() {
+    document.querySelectorAll('#filterTheme option').forEach(opt => {
+        if (opt.value === 'all') opt.textContent = t('allThemes');
+    });
+    document.querySelectorAll('#filterDifficulty option').forEach(opt => {
+        if (opt.value === 'all') opt.textContent = t('allDifficulties');
+        if (opt.value === 'facile') opt.textContent = t('easy');
+        if (opt.value === 'moyen') opt.textContent = t('medium');
+        if (opt.value === 'difficile') opt.textContent = t('hard');
+    });
+    document.querySelectorAll('#filterStatus option').forEach(opt => {
+        if (opt.value === 'all') opt.textContent = t('allStatus');
+        if (opt.value === 'mastered') opt.textContent = t('mastered');
+        if (opt.value === 'not_mastered') opt.textContent = t('notMastered');
+    });
+}
+
+function updateStatsLabels() {
+    document.querySelectorAll('.stat-card .stat-label').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[currentLang]?.[key]) el.textContent = i18n[currentLang][key];
+    });
+}
+
+function updateQuizBadge() {
+    const unmastered = allMistakes.filter(m => !m.mastered).length;
+    const badge = document.getElementById('quizBadge');
+    const mBadge = document.getElementById('menuQuizBadge');
+    if (unmastered > 0 && !readOnly) {
+        badge.style.display = 'inline';
+        badge.textContent = unmastered;
+        if (mBadge) { mBadge.style.display = 'inline'; mBadge.textContent = unmastered; }
+    } else {
+        badge.style.display = 'none';
+        if (mBadge) mBadge.style.display = 'none';
+    }
+}
+
+function checkStreak() {
+    const banner = document.getElementById('streakBanner');
+    const message = document.getElementById('streakMessage');
+    const readyText = document.getElementById('streakReadyText');
+    
+    if (!banner) return;
+    
+    const fortyTests = allScores
+        .filter(s => s.total === 40)
+        .sort((a, b) => new Date(a.test_date || a.created_at || 0) - new Date(b.test_date || b.created_at || 0));
+    
+    const lastFive = fortyTests.slice(-5);
+    
+    if (lastFive.length >= 5 && lastFive.every(s => (s.score || 0) >= 35)) {
+        banner.classList.add('show');
+        message.textContent = t('streakTitle');
+        readyText.textContent = t('streakReady');
+        banner.style.display = 'flex';
+    } else {
+        banner.classList.remove('show');
+        banner.style.display = 'none';
+    }
+}
+
+function scrollToBottom() {
+    const wrapper = document.querySelector('.table-scroll-wrapper');
+    if (wrapper) {
+        wrapper.scrollTo({
+            top: wrapper.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📊 Tableau de bord chargé');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const type = urlParams.get('type');
+
+    if (token) {
+        try {
+            let userData;
+            try {
+                const utf8String = atob(token);
+                const jsonString = decodeURIComponent(utf8String);
+                userData = JSON.parse(jsonString);
+            } catch (e) {
+                try {
+                    userData = JSON.parse(atob(token));
+                } catch (e2) {
+                    const decoded = decodeURIComponent(token);
+                    userData = JSON.parse(decoded);
+                }
+            }
+
+            studentInfo.name = userData.name || userData.userId || userData.student_name || 'Étudiant';
+            studentInfo.type = type || userData.type || userData.userType || 't';
+            studentInfo.id = userData.id || userData.userId || userData.student_id || null;
+            studentInfo.daysLeft = (userData.daysLeft ?? userData.days_left ?? -1);   // 0 = 已过期（原来会被当成“无限期”）
+            readOnly = !!userData.viewedByTeacher;
+            if (readOnly) applyReadOnlyMode();
+
+            document.getElementById('studentNameDisplay').textContent = studentInfo.name;
+            document.getElementById('studentTypeDisplay').textContent = getTypeLabel(studentInfo.type);
+
+            if (studentInfo.daysLeft > 0) {
+                document.getElementById('daysLeftDisplay').textContent = studentInfo.daysLeft + ' jours';
+            } else if (studentInfo.daysLeft === -1) {
+                document.getElementById('daysLeftDisplay').textContent = 'Illimité';
+            } else {
+                document.getElementById('daysLeftDisplay').textContent = 'Expiré';
+            }
+
+            saveSession();
+            loadAllData();
+
+        } catch (error) {
+            console.error('❌ Token解析失败:', error);
+            showToast('Erreur', 'Impossible de charger les données. Veuillez vous reconnecter.', 'error');
+            setTimeout(() => { window.location.href = '/examen-civique/'; }, 2000);
+        }
+    } else {
+        try {
+            const saved = sessionStorage.getItem('student_dashboard_data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                studentInfo = data.studentInfo || { name: 'Étudiant', type: 't' };
+                document.getElementById('studentNameDisplay').textContent = studentInfo.name;
+                document.getElementById('studentTypeDisplay').textContent = getTypeLabel(studentInfo.type);
+                loadAllData();
+            } else {
+                showToast('⚠️ Attention', 'Veuillez vous connecter d\'abord.', 'warning');
+                setTimeout(() => { window.location.href = '/examen-civique/'; }, 2000);
+            }
+        } catch (e) {
+            console.error('恢复失败:', e);
+            window.location.href = '/examen-civique/';
+        }
+    }
+
+    setLang('fr');
+});
+
+function saveSession() {
+    if (readOnly) return;     // 老师查看时不写入会话
+    try {
+        sessionStorage.setItem('student_dashboard_data', JSON.stringify({
+            studentInfo: studentInfo,
+            timestamp: Date.now()
+        }));
+    } catch (e) { console.warn('保存会话失败:', e); }
+}
+
+function applyReadOnlyMode() {
+    document.getElementById('readonlyBanner').style.display = 'flex';
+    document.getElementById('btnTest').style.display = 'none';
+    document.getElementById('quizTabBtn').style.display = 'none';
+    const lbl = document.getElementById('btnHomeLabel');
+    if (lbl) { lbl.dataset.i18n = 'close'; lbl.textContent = t('close'); }
+    document.getElementById('btnHome').title = 'Fermer';
+}
+
+// ---------- 汉堡菜单 ----------
+function updateMenuLabel() {
+    const cur = document.querySelector('.tab-btn.active span[data-i18n]');
+    const el = document.getElementById('menuCurrent');
+    if (cur && el) el.textContent = cur.textContent.trim();
+}
+function closeMenu() {
+    const c = document.getElementById('tabsContainer');
+    if (c) c.classList.remove('open');
+    const b = document.getElementById('menuToggle');
+    if (b) b.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', function (e) {
+    const c = document.getElementById('tabsContainer');
+    const b = document.getElementById('menuToggle');
+    if (!c || !b) return;
+    if (b.contains(e.target)) {
+        const open = c.classList.toggle('open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    } else if (!c.contains(e.target)) {
+        closeMenu();
+    }
+});
+
+function getTypeLabel(type) {
+    const map = {
+        't': 'Tous',
+        'm': 'Titre Séjour',
+        'n': 'Nationalité',
+        'r': 'Résident'
+    };
+    return map[type] || type || '-';
+}
+
+// ============================================================
+// 加载数据
+// ============================================================
+async function loadAllData() {
+    showLoading(true);
+    saveSession();
+
+    try {
+        allScores = await loadScores();
+        console.log('📊 加载成绩完成:', allScores.length, '条');
+
+        allMistakes = await loadMistakes();
+        console.log('📚 加载错题:', allMistakes.length, '条');
+
+        filteredMistakes = [...allMistakes];
+
+        updateStats();
+        renderHistoryTable();
+        renderMistakesList();
+        renderStatsTab();
+        renderChart();
+        renderQuiz();
+        populateFilterOptions();
+        updateQuizBadge();
+        checkStreak();
+
+        if (allScores.length > 0) {
+            showToast('✅ Succès', `${allScores.length} test(s) chargé(s).`, 'success');
+        } else {
+            showToast('ℹ️ Info', 'Aucun test enregistré.', 'info');
+        }
+
+    } catch (error) {
+        console.error('❌ 加载数据失败:', error);
+        showToast('Erreur', 'Impossible de charger les données.', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function loadScores() {
+    let supabaseScores = [];
+    let localScores = [];
+
+    try {
+        if (window.supabaseAuth && window.supabaseAuth.getStudentScores) {
+            const data = await window.supabaseAuth.getStudentScores(studentInfo.name);
+            if (data && data.length > 0) {
+                supabaseScores = data;
+                console.log('✅ 从 Supabase 加载成绩:', supabaseScores.length, '条');
+            }
+        }
+    } catch (e) {
+        console.warn('⚠️ Supabase 加载失败:', e.message);
+    }
+
+    try {
+        if (readOnly) throw new Error('readOnly: skip local');
+        const key = `test_scores_${studentInfo.name}`;
+        const localData = localStorage.getItem(key);
+        if (localData) {
+            const parsed = JSON.parse(localData);
+            if (parsed && parsed.length > 0) {
+                localScores = parsed;
+                console.log('✅ 从本地加载成绩:', localScores.length, '条');
+            }
+        }
+    } catch (e) {
+        console.warn('⚠️ 本地加载失败:', e.message);
+    }
+
+    const allScores = [...supabaseScores];
+    const existingIds = new Set();
+    supabaseScores.forEach(s => {
+        const key = s.id || `${s.student_name}_${s.test_date}`;
+        existingIds.add(key);
+    });
+
+    let addedCount = 0;
+    localScores.forEach(local => {
+        const localKey = local.id || `${local.student_name}_${local.test_date}`;
+        if (!existingIds.has(localKey)) {
+            local.local_only = true;
+            allScores.push(local);
+            existingIds.add(localKey);
+            addedCount++;
+        }
+    });
+
+    if (addedCount > 0) {
+        console.log(`🔄 合并了 ${addedCount} 条本地数据`);
+    }
+
+    allScores.sort((a, b) => {
+        const dateA = new Date(a.test_date || a.created_at || 0);
+        const dateB = new Date(b.test_date || b.created_at || 0);
+        return dateB - dateA;
+    });
+
+    return allScores.map(s => {
+        if (!s.percentage && s.score !== undefined && s.total !== undefined) {
+            s.percentage = Math.round((s.score / s.total) * 100);
+        }
+        if (s.passed === undefined && s.score !== undefined) {
+            s.passed = s.score >= 32;
+        }
+        if (!s.test_date) {
+            s.test_date = s.created_at || new Date().toISOString();
+        }
+        return s;
+    });
+}
+
+async function loadMistakes() {
+    let mistakes = [];
+
+    try {
+        if (window.supabaseAuth && window.supabaseAuth.getStudentMistakes) {
+            const data = await window.supabaseAuth.getStudentMistakes(studentInfo.name);
+            if (data && data.length > 0) {
+                mistakes = data;
+                console.log('✅ 从 Supabase 加载错题:', mistakes.length);
+            }
+        }
+    } catch (e) {
+        console.warn('⚠️ Supabase 错题加载失败:', e.message);
+    }
+
+    if (mistakes.length === 0 && !readOnly) {
+        try {
+            const key = `mistakes_${studentInfo.name}`;
+            const localData = localStorage.getItem(key);
+            if (localData) {
+                const parsed = JSON.parse(localData);
+                if (parsed.length > 0) {
+                    mistakes = parsed;
+                    console.log('✅ 从本地加载错题:', mistakes.length);
+                }
+            }
+        } catch (e) {
+            console.warn('⚠️ 本地错题加载失败:', e.message);
+        }
+    }
+
+    return mistakes;
+}
+
+// ============================================================
+// 更新统计
+// ============================================================
+function updateStats() {
+    const total = allScores.length;
+    const passed = allScores.filter(s => s.passed || (s.score && s.score >= 32)).length;
+    const failed = total - passed;
+
+    let avg = 0;
+    if (total > 0) {
+        const sum = allScores.reduce((acc, s) => {
+            const pct = s.percentage || (s.score && s.total ? Math.round((s.score / s.total) * 100) : 0);
+            return acc + pct;
+        }, 0);
+        avg = Math.round(sum / total);
+    }
+
+    const uniqueMistakes = new Set();
+        allMistakes.forEach(m => {
+            const key = m.id || m.question_id || m.question || 'unknown';
+            uniqueMistakes.add(key);
+        });
+
+    document.getElementById('totalTests').textContent = total;
+    document.getElementById('passedTests').textContent = passed;
+    document.getElementById('failedTests').textContent = failed;
+    document.getElementById('averageScore').textContent = total > 0 ? avg + '%' : '0%';
+    document.getElementById('totalMistakes').textContent = uniqueMistakes.size;
+}
+
+// ============================================================
+// 渲染历史成绩表格 - 可滚动
+// ============================================================
+function renderHistoryTable() {
+    const container = document.getElementById('historyTableContainer');
+
+    if (!allScores || allScores.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>${t('noData')}</h3>
+                <p>${currentLang === 'fr' ? 'Passez votre premier test pour voir vos résultats ici.' : '完成您的第一个测试，结果将在这里显示。'}</p>
+                <button class="btn btn-yellow" onclick="goToTest()" style="margin-top: 16px;">
+                    <i class="fas fa-pencil-alt"></i> ${t('test')}
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    const sorted = [...allScores].sort((a, b) => {
+        const dateA = new Date(a.test_date || a.created_at || 0);
+        const dateB = new Date(b.test_date || b.created_at || 0);
+        return dateB - dateA;
+    });
+
+    const hasMore = sorted.length > 5;
+
+    let html = `
+        <div style="margin-bottom: 12px; color: var(--medium-gray); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0;">
+            <span><i class="fas fa-info-circle"></i> ${sorted.length} ${t('totalTestsLabel')}</span>
+            ${hasMore ? `<span style="color: var(--primary-blue); font-size: 0.75rem;"><i class="fas fa-chevron-down"></i> ${currentLang === 'fr' ? 'Défilez pour voir plus' : '滚动查看更多'}</span>` : ''}
+        </div>
+        <div class="table-scroll-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>${t('date')}</th>
+                        <th>${t('type')}</th>
+                        <th>${t('score')}</th>
+                        <th>%</th>
+                        <th>${t('status')}</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    sorted.forEach((score, index) => {
+        const date = new Date(score.test_date || score.created_at || Date.now());
+        const dateStr = date.toLocaleDateString('fr-FR') + ' ' +
+                       date.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+        const passed = score.passed || (score.score && score.score >= 32);
+        const percentage = score.percentage || (score.score && score.total ? Math.round((score.score / score.total) * 100) : 0);
+        const typeName = getTestTypeName(score.test_type);
+
+        let scoreClass = 'score-medium';
+        if (percentage >= 80) scoreClass = 'score-high';
+        else if (percentage < 60) scoreClass = 'score-low';
+
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${dateStr}</td>
+                <td>${typeName}</td>
+                <td><strong>${score.score}/${score.total}</strong></td>
+                <td class="${scoreClass}">${percentage}%</td>
+                <td>
+                    <span class="status-badge ${passed ? 'passed' : 'failed'}">
+                        ${passed ? '✅ ' + t('passedLabel') : '❌ ' + t('failedLabel')}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+
+    html += `
+                </tbody>
+            </table>
+        </div>
+        ${hasMore ? `
+        <div class="scroll-indicator" onclick="scrollToBottom()">
+            <i class="fas fa-chevron-down"></i> 
+            ${sorted.length} ${t('totalTestsEnd')} 
+            <i class="fas fa-chevron-down"></i>
+        </div>` : ''}
+    `;
+
+    container.innerHTML = html;
+}
+
+// ============================================================
+// 🔥 折线图
+// ============================================================
+function renderChart() {
+    const canvas = document.getElementById('scoreChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const fortyTests = allScores
+        .filter(s => s.total === 40)
+        .sort((a, b) => new Date(a.test_date || a.created_at || 0) - new Date(b.test_date || b.created_at || 0));
+
+    const labels = fortyTests.map((s, i) => {
+        const d = new Date(s.test_date || s.created_at || Date.now());
+        return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'short'});
+    });
+    const data = fortyTests.map(s => s.percentage || (s.score && s.total ? Math.round((s.score/s.total)*100) : 0));
+
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+    if (!fortyTests.length) {
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Aucune donnée'],
+                datasets: [{
+                    label: 'Score',
+                    data: [0],
+                    borderColor: '#94a3b8',
+                    tension: 0.3,
+                    pointRadius: 0,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { min: 0, max: 100, grid: { color: '#f0f2f6' } }, x: { grid: { display: false } } }
+            }
+        });
+        return;
+    }
+
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Score (%)',
+                    data: data,
+                    borderColor: '#004080',
+                    backgroundColor: 'rgba(0,64,128,0.06)',
+                    tension: 0.3,
+                    pointBackgroundColor: data.map(v => v >= 80 ? '#27ae60' : '#e74c3c'),
+                    pointBorderColor: data.map(v => v >= 80 ? '#27ae60' : '#e74c3c'),
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    pointBorderWidth: 2,
+                    fill: true,
+                    borderWidth: 3,
+                },
+                {
+                    label: 'Seuil (32/40)',
+                    data: labels.map(() => 80),
+                    borderColor: '#e74c3c',
+                    borderDash: [8, 6],
+                    pointRadius: 0,
+                    borderWidth: 2,
+                    fill: false,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        boxWidth: 16,
+                        padding: 12,
+                        font: { size: 11, weight: '600' },
+                        usePointStyle: true,
+                        pointStyle: 'line',
+                        generateLabels: function(chart) {
+                            return [
+                                { text: 'Score', fillStyle: '#004080', strokeStyle: '#004080', hidden: false, pointStyle: 'circle' },
+                                { text: 'Seuil 32/40', fillStyle: '#e74c3c', strokeStyle: '#e74c3c', hidden: false, pointStyle: 'line' }
+                            ];
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            if (context.datasetIndex === 1) return 'Seuil: 80% (32/40)';
+                            return context.parsed.y + '%';
+                        },
+                        afterBody: function(tooltipItems) {
+                            const score = tooltipItems[0]?.parsed?.y;
+                            if (score !== undefined) {
+                                return score >= 80 ? '✅ Réussi' : '❌ Échoué';
+                            }
+                            return '';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: '#f0f2f6' },
+                    ticks: { callback: function(value) { return value + '%'; }, stepSize: 20 },
+                    title: { display: true, text: 'Score (%)', color: '#666', font: { size: 11 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { maxTicksLimit: 12, font: { size: 10 } },
+                    title: { display: true, text: 'Date du test', color: '#666', font: { size: 11 } }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// 渲染错题列表
+// ============================================================
+function renderMistakesList() {
+    const container = document.getElementById('mistakesListContainer');
+    const mistakes = filteredMistakes;
+
+    if (!mistakes || mistakes.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="background: var(--white); border-radius: var(--border-radius); padding: 40px; box-shadow: var(--shadow);">
+                <i class="fas fa-check-circle" style="color: var(--green);"></i>
+                <h3>${t('noMistakes')}</h3>
+            </div>
+        `;
+        return;
+    }
+
+    const sorted = [...mistakes].sort((a, b) => (b.times_wrong || 1) - (a.times_wrong || 1));
+    const optionLetters = ['A', 'B', 'C', 'D'];
+
+    let html = '';
+
+    const totalUnique = sorted.length;
+    const masteredCount = sorted.filter(m => m.mastered).length;
+    const totalWrong = sorted.reduce((sum, m) => sum + (m.times_wrong || 1), 0);
+
+    html += `
+        <div class="stat-summary-box">
+            <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+                <span><strong>📊 Total:</strong> ${totalUnique} questions</span>
+                <span><strong>❌ Erreurs:</strong> ${totalWrong} fois</span>
+                <span><strong>✅ ${t('masteredLabel')}:</strong> ${masteredCount}</span>
+                <span><strong>📝 ${t('toReview')}:</strong> ${totalUnique - masteredCount}</span>
+            </div>
+            ${readOnly ? '' : `<button class="btn btn-danger" onclick="clearAllMistakes()" style="padding: 6px 16px; font-size: 0.8rem;">
+                <i class="fas fa-trash"></i> ${t('clearAll')}
+            </button>`}
+        </div>
+    `;
+
+    sorted.forEach((mistake, index) => {
+        const isMastered = mistake.mastered || false;
+        const difficultyClass = getDifficultyClass(mistake.difficulty);
+        const timesWrong = mistake.times_wrong || 1;
+
+        html += `
+            <div class="mistake-card ${isMastered ? 'mastered' : ''}">
+                <div class="meta">
+                    <span class="theme-tag"><i class="fas fa-tag"></i> ${esc(mistake.category || mistake.theme || 'Autre')}</span>
+                    <span class="difficulty-tag ${difficultyClass}">${esc(mistake.difficulty || 'Moyen')}</span>
+                    <span style="color: var(--red); font-weight: 600; font-size: 0.8rem;"><i class="fas fa-times-circle"></i> ${timesWrong} ${currentLang === 'fr' ? 'erreur' : '次错误'}${timesWrong > 1 ? 's' : ''}</span>
+                    ${isMastered ? `<span style="background: var(--green); color: white; padding: 3px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600;"><i class="fas fa-check"></i> ${t('masteredLabel')}</span>` : ''}
+                </div>
+
+                <div class="question-text">${index + 1}. ${esc(mistake.question)}</div>
+
+                <div class="options">
+        `;
+
+        const options = mistake.options || [];
+        options.forEach((option, optIndex) => {
+            const isCorrect = optIndex === mistake.correct_answer;
+            const isUserAnswer = optIndex === mistake.user_answer;
+            let optionClass = 'option';
+            if (isCorrect) optionClass += ' correct';
+            if (isUserAnswer && !isCorrect) optionClass += ' wrong';
+
+            html += `
+                <div class="${optionClass}">
+                    <span class="letter">${optionLetters[optIndex]}</span>
+                    <span>${esc(option)}</span>
+                    ${isCorrect ? ' ✅' : ''}
+                    ${isUserAnswer && !isCorrect ? ' ❌' : ''}
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+
+                ${mistake.explanation ? `
+                <div class="explanation">
+                    <strong><i class="fas fa-lightbulb"></i> ${currentLang === 'fr' ? 'Explication' : '解析'}:</strong>
+                    <p style="margin-top: 6px;">${formatExplanation(mistake.explanation)}</p>
+                </div>
+                ` : ''}
+
+                ${readOnly ? '' : `
+                <div class="actions">
+                    <button class="btn-sm ${isMastered ? 'btn-outline' : 'btn-success'}"
+                            onclick="toggleMastered('${esc(mistake.id)}', ${!isMastered})">
+                        ${isMastered ? '<i class="fas fa-times"></i> ' + t('toReview') : '<i class="fas fa-check"></i> ' + t('masteredLabel')}
+                    </button>
+                    <button class="btn-sm btn-danger" onclick="deleteMistake('${esc(mistake.id)}')">
+                        <i class="fas fa-trash"></i> ${t('delete')}
+                    </button>
+                </div>
+                `}
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+// ============================================================
+// 🎮 错题消消乐
+// ============================================================
+function renderQuiz() {
+    if (readOnly) return;
+    const container = document.getElementById('quizContainer');
+    
+    const unmastered = allMistakes.filter(m => !m.mastered);
+    
+    if (unmastered.length === 0) {
+        quizQuestions = [];
+        quizIndex = 0;
+        quizAnswered = false;
+        quizLastCorrect = false;
+        container.innerHTML = `
+            <div class="quiz-container" style="text-align:center; padding:50px 30px;">
+                <div class="quiz-empty">
+                    <div class="empty-icon"><i class="fas fa-trophy" style="font-size:4.5rem;display:block;margin-bottom:16px;"></i></div>
+                    <h3>${t('quizEmpty')}</h3>
+                    <p>${t('quizEmptySub')}</p>
+                    <button class="btn btn-primary" onclick="refreshData()" style="margin-top: 20px;">
+                        <i class="fas fa-sync"></i> ${t('refresh')}
+                    </button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    quizQuestions = shuffleArray([...unmastered]);
+    quizIndex = 0;
+    quizAnswered = false;
+    quizLastCorrect = false;
+
+    renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+    const container = document.getElementById('quizContainer');
+    
+    if (quizIndex >= quizQuestions.length) {
+        container.innerHTML = `
+            <div class="quiz-container" style="text-align:center; padding:50px 30px;">
+                <div class="quiz-empty">
+                    <div class="empty-icon"><i class="fas fa-check-circle" style="font-size:4.5rem;display:block;margin-bottom:16px;"></i></div>
+                    <h3>🎉 ${t('quizEmpty')}</h3>
+                    <p>${t('quizEmptySub')}</p>
+                    <button class="btn btn-primary" onclick="refreshData()" style="margin-top: 20px;">
+                        <i class="fas fa-sync"></i> ${t('refresh')}
+                    </button>
+                </div>
+            </div>
+        `;
+        updateQuizBadge();
+        return;
+    }
+
+    const q = quizQuestions[quizIndex];
+    const optionLetters = ['A', 'B', 'C', 'D'];
+    const total = quizQuestions.length;
+    const current = quizIndex + 1;
+
+    let diffClass = 'tag-difficulty-medium';
+    const diff = q.difficulty || 'moyen';
+    if (diff === 'facile' || diff === 'easy') diffClass = 'tag-difficulty-easy';
+    else if (diff === 'difficile' || diff === 'hard') diffClass = 'tag-difficulty-hard';
+
+    let optionsHtml = '';
+    (q.options || []).forEach((opt, idx) => {
+        optionsHtml += `
+            <button class="option-btn" data-index="${idx}" onclick="selectQuizOption(${idx})">
+                <span class="letter">${optionLetters[idx]}</span>
+                <span class="option-text">${esc(opt)}</span>
+                <span class="result-icon"></span>
+            </button>
+        `;
+    });
+
+    container.innerHTML = `
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <div class="quiz-title">
+                    <i class="fas fa-gamepad"></i> ${t('quizTitle')}
+                </div>
+                <div class="quiz-progress">
+                    <i class="fas fa-list"></i> 
+                    ${t('quizProgress').replace('{current}', current).replace('{total}', total)}
+                </div>
+            </div>
+            
+            <div class="quiz-meta-tags">
+                <span class="tag tag-theme"><i class="fas fa-tag"></i> ${esc(q.category || q.theme || 'Autre')}</span>
+                <span class="tag ${diffClass}"><i class="fas fa-signal"></i> ${esc(q.difficulty || 'Moyen')}</span>
+                <span class="tag tag-wrong"><i class="fas fa-times-circle"></i> ${q.times_wrong || 0}x ${t('quizWrongCount')}</span>
+            </div>
+            
+            <div class="quiz-question-number">${currentLang === 'fr' ? 'Question' : '题目'} ${current}/${total}</div>
+            <div class="quiz-question-text">${esc(q.question)}</div>
+            
+            <div class="quiz-options" id="quizOptions">
+                ${optionsHtml}
+            </div>
+            
+            <div class="quiz-feedback" id="quizFeedback"></div>
+            
+            <div class="quiz-actions">
+                <button class="btn btn-primary btn-lg" id="quizNextBtn" onclick="nextQuizQuestion()" style="display:none;">
+                    <i class="fas fa-arrow-right"></i> ${t('quizNext')}
+                </button>
+                <button class="btn btn-outline" onclick="resetQuiz()">
+                    <i class="fas fa-redo"></i> ${t('quizRestart')}
+                </button>
+            </div>
+        </div>
+    `;
+}
+async function selectQuizOption(selectedIndex) {
+    if (quizAnswered || readOnly) return;
+    quizAnswered = true;          // 先上锁，避免网络请求期间重复点击
+    quizLastCorrect = false;
+
+    const q = quizQuestions[quizIndex];
+    const isCorrect = selectedIndex === q.correct_answer;
+    const optionLetters = ['A', 'B', 'C', 'D'];
+
+    // 锁定所有选项 + 标出对错
+    document.querySelectorAll('#quizOptions .option-btn').forEach(btn => {
+        btn.classList.add('disabled');
+        const idx = parseInt(btn.dataset.index);
+        if (idx === q.correct_answer) {
+            btn.classList.add('correct');
+            btn.querySelector('.result-icon').textContent = '✅';
+        }
+        if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add('wrong');
+            btn.querySelector('.result-icon').textContent = '❌';
+        }
+    });
+
+    const feedback = document.getElementById('quizFeedback');
+    feedback.classList.add('show');
+
+    if (isCorrect) {
+        // ============================================================
+        // ✅ 答对：标记为已掌握
+        // ============================================================
+        feedback.className = 'quiz-feedback show success';
+        feedback.innerHTML = `
+            <div class="feedback-title">${t('quizCorrect')}</div>
+            ${q.explanation ? `<div class="feedback-detail">💡 ${esc(q.explanation)}</div>` : ''}
+        `;
+
+        // ---- 数据库 ----
+        try {
+            if (window.supabaseAuth && window.supabaseAuth.markMistakeAsMastered) {
+                await window.supabaseAuth.markMistakeAsMastered(q.id, true);
+                console.log('✅ 已标记为掌握:', q.id);
+            }
+        } catch (e) {
+            console.warn('⚠️ Supabase 标记失败:', e.message);
+        }
+
+        // ---- 本地同步 ----
+        const mi = allMistakes.findIndex(m => m.id === q.id);
+        if (mi !== -1) allMistakes[mi].mastered = true;
+        const fi = filteredMistakes.findIndex(m => m.id === q.id);
+        if (fi !== -1) filteredMistakes[fi].mastered = true;
+        q.mastered = true;
+
+        // 答对：点“下一题”时再从本轮队列移除（避免索引错位导致切换语言时报错）
+        quizLastCorrect = true;
+
+        saveMistakesToLocal();
+        updateStats();
+        updateQuizBadge();
+        checkStreak();
+
+        renderMistakesList();   // 🔥 同步"我的错题" tab
+
+    } else {
+        // ============================================================
+        // ❌ 答错：重新 insert，触发器自动 +1
+        // ============================================================
+        feedback.className = 'quiz-feedback show error';
+        feedback.innerHTML = `
+            <div class="feedback-title">${t('quizWrong')}</div>
+            <div class="feedback-detail">✅ ${currentLang === 'fr' ? 'Bonne réponse' : '正确答案'}: ${optionLetters[q.correct_answer]}. ${esc(q.options[q.correct_answer])}</div>
+            ${q.explanation ? `<div class="feedback-detail">💡 ${esc(q.explanation)}</div>` : ''}
+        `;
+
+        // ---- 数据库：走统一的 recordMistake，触发器 +1 ----
+        try {
+            if (window.supabaseAuth && window.supabaseAuth.recordMistake) {
+                const questionForSave = {
+                    question_id: q.question_id || q.id,
+                    question:    q.question,
+                    category:    q.category || q.theme || 'Autre',
+                    difficulty:  q.difficulty || 'moyen',
+                    options:     q.options,
+                    answer:      q.correct_answer,
+                    explanation: q.explanation || ''
+                };
+                await window.supabaseAuth.recordMistake(
+                    studentInfo,
+                    questionForSave,
+                    selectedIndex,
+                    q.test_type || 'quiz_elimination'
+                );
+                console.log('✅ 答错已记录（触发器自动 +1）');
+            }
+        } catch (e) {
+            console.warn('⚠️ Supabase 记录失败:', e.message);
+        }
+
+        // ---- 本地同步（UI 立即反映） ----
+        q.times_wrong = (q.times_wrong || 0) + 1;
+        const mi = allMistakes.findIndex(m => m.id === q.id);
+        if (mi !== -1) allMistakes[mi].times_wrong = q.times_wrong;
+        const fi = filteredMistakes.findIndex(m => m.id === q.id);
+        if (fi !== -1) filteredMistakes[fi].times_wrong = q.times_wrong;
+
+        saveMistakesToLocal();
+        updateStats();
+        updateQuizBadge();
+
+        renderMistakesList();   // 🔥 同步"我的错题" tab
+    }
+
+    quizAnswered = true;
+    document.getElementById('quizNextBtn').style.display = 'inline-flex';
+}
+function nextQuizQuestion() {
+    if (quizLastCorrect) { quizQuestions.splice(quizIndex, 1); }   // 答对的题移出本轮
+    else { quizIndex++; }
+    quizLastCorrect = false;
+    quizAnswered = false;
+    if (quizIndex >= quizQuestions.length) {
+        renderQuiz();
+    } else {
+        renderQuizQuestion();
+    }
+}
+
+// 进入答题页：保留当前进度，只剔除已删除/已掌握的题、补入新的未掌握题
+function syncQuizOnEnter() {
+    if (readOnly) return;
+    if (quizAnswered) {                       // 离开时停在反馈页 → 直接进入下一题
+        if (quizLastCorrect) quizQuestions.splice(quizIndex, 1); else quizIndex++;
+        quizLastCorrect = false;
+        quizAnswered = false;
+    }
+    const unm = allMistakes.filter(m => !m.mastered);
+    quizQuestions = quizQuestions.filter(q => unm.includes(q));
+    unm.forEach(m => { if (!quizQuestions.includes(m)) quizQuestions.push(m); });
+    if (quizQuestions.length === 0 || quizIndex >= quizQuestions.length) renderQuiz();
+    else renderQuizQuestion();
+}
+
+function resetQuiz() {
+    const unmastered = allMistakes.filter(m => !m.mastered);
+    if (unmastered.length === 0) {
+        renderQuiz();
+        return;
+    }
+    quizQuestions = shuffleArray([...unmastered]);
+    quizIndex = 0;
+    quizAnswered = false;
+    quizLastCorrect = false;
+    renderQuizQuestion();
+}
+
+function saveMistakesToLocal() {
+    if (readOnly) return;
+    try {
+        const key = `mistakes_${studentInfo.name}`;
+        localStorage.setItem(key, JSON.stringify(allMistakes));
+    } catch (e) {
+        console.warn('保存错题到本地失败:', e);
+    }
+}
+
+// ============================================================
+// 渲染统计标签页
+// ============================================================
+function renderStatsTab() {
+    const container = document.getElementById('statsContainer');
+
+    if (allScores.length === 0 && allMistakes.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-chart-bar"></i>
+                <h3>${t('noData')}</h3>
+            </div>
+        `;
+        return;
+    }
+
+    const passed = allScores.filter(s => s.passed || (s.score && s.score >= 32)).length;
+    const failed = allScores.length - passed;
+    let avg = 0;
+    if (allScores.length > 0) {
+        const sum = allScores.reduce((acc, s) => {
+            const pct = s.percentage || (s.score && s.total ? Math.round((s.score / s.total) * 100) : 0);
+            return acc + pct;
+        }, 0);
+        avg = Math.round(sum / allScores.length);
+    }
+
+    const distribution = {};
+    allMistakes.forEach(m => {
+        const theme = m.category || m.theme || 'Autre';
+        distribution[theme] = (distribution[theme] || 0) + 1;
+    });
+
+    let html = `
+        <div class="stats-two-col">
+            <div>
+                <h3 style="color: var(--primary-blue); margin-bottom: 14px; font-size: 1rem;">
+                    <i class="fas fa-tags"></i> ${currentLang === 'fr' ? 'Distribution par thème' : '主题分布'}
+                </h3>
+                <div style="background: var(--light-gray); padding: 18px; border-radius: 8px;">
+    `;
+
+    const themeEntries = Object.entries(distribution);
+    if (themeEntries.length === 0) {
+        html += `<p style="color: var(--medium-gray); text-align: center; font-size: 0.9rem;">${t('noData')}</p>`;
+    } else {
+        const maxCount = Math.max(...themeEntries.map(([, count]) => count), 1);
+        themeEntries.sort((a, b) => b[1] - a[1]).forEach(([theme, count]) => {
+            const percentage = Math.round((count / maxCount) * 100);
+            html += `
+                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                    <span style="width: 120px; flex-shrink: 0; font-size: 0.85rem; color: var(--dark-gray);">${esc(theme)}</span>
+                    <div style="flex: 1; height: 18px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin: 0 10px;">
+                        <div style="height: 100%; width: ${percentage}%; background: var(--primary-blue); border-radius: 10px;"></div>
+                    </div>
+                    <span style="min-width: 36px; font-weight: bold; color: var(--primary-blue); font-size: 0.85rem;">${count}</span>
+                </div>
+            `;
+        });
+    }
+
+    html += `
+                </div>
+            </div>
+            <div>
+                <h3 style="color: var(--primary-blue); margin-bottom: 14px; font-size: 1rem;">
+                    <i class="fas fa-flag"></i> ${currentLang === 'fr' ? 'Résumé' : '总结'}
+                </h3>
+                <div style="background: var(--light-gray); padding: 18px; border-radius: 8px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div style="text-align: center; background: white; padding: 14px; border-radius: 8px;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--primary-blue);">${allScores.length}</div>
+                            <div style="color: var(--medium-gray); font-size: 0.8rem;">${currentLang === 'fr' ? 'Tests' : '测试'}</div>
+                        </div>
+                        <div style="text-align: center; background: white; padding: 14px; border-radius: 8px;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--green);">${passed}</div>
+                            <div style="color: var(--medium-gray); font-size: 0.8rem;">${currentLang === 'fr' ? 'Réussis' : '通过'}</div>
+                        </div>
+                        <div style="text-align: center; background: white; padding: 14px; border-radius: 8px;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--red);">${failed}</div>
+                            <div style="color: var(--medium-gray); font-size: 0.8rem;">${currentLang === 'fr' ? 'Échoués' : '未通过'}</div>
+                        </div>
+                        <div style="text-align: center; background: white; padding: 14px; border-radius: 8px;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--orange);">${avg}%</div>
+                            <div style="color: var(--medium-gray); font-size: 0.8rem;">${currentLang === 'fr' ? 'Moyenne' : '平均'}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+// ============================================================
+// 筛选器功能
+// ============================================================
+function populateFilterOptions() {
+    const themeSelect = document.getElementById('filterTheme');
+    themeSelect.innerHTML = '<option value="all">' + t('allThemes') + '</option>';
+
+    const themes = [...new Set(allMistakes.map(m => m.category || m.theme || 'Autre'))];
+    themes.sort();
+    themes.forEach(theme => {
+        const option = document.createElement('option');
+        option.value = theme;
+        option.textContent = theme;
+        themeSelect.appendChild(option);
+    });
+}
+
+function applyFilters() {
+    const theme = document.getElementById('filterTheme').value;
+    const difficulty = document.getElementById('filterDifficulty').value;
+    const status = document.getElementById('filterStatus').value;
+
+    filteredMistakes = allMistakes.filter(m => {
+        if (theme !== 'all' && (m.category || m.theme || 'Autre') !== theme) return false;
+        if (difficulty !== 'all' && (m.difficulty || 'moyen') !== difficulty) return false;
+        if (status === 'mastered' && !m.mastered) return false;
+        if (status === 'not_mastered' && m.mastered) return false;
+        return true;
+    });
+    renderMistakesList();
+}
+
+function resetFilters() {
+    document.getElementById('filterTheme').value = 'all';
+    document.getElementById('filterDifficulty').value = 'all';
+    document.getElementById('filterStatus').value = 'all';
+    filteredMistakes = [...allMistakes];
+    renderMistakesList();
+}
+
+// ============================================================
+// 错题操作 - 同步到 Supabase
+// ============================================================
+async function toggleMastered(mistakeId, mastered) {
+    if (readOnly) return;
+    try {
+        if (window.supabaseAuth && window.supabaseAuth.markMistakeAsMastered) {
+            await window.supabaseAuth.markMistakeAsMastered(mistakeId, mastered);
+        }
+        const mistake = allMistakes.find(m => m.id === mistakeId);
+        if (mistake) mistake.mastered = mastered;
+        applyFilters();
+        updateStats();
+        updateQuizBadge();
+        if (document.getElementById('tab-quiz').classList.contains('active')) {
+            renderQuiz();
+        }
+        saveMistakesToLocal();
+        showToast('Succès', mastered ? 'Question maîtrisée!' : 'Question non maîtrisée.', 'success');
+    } catch (error) {
+        console.error('更新状态失败:', error);
+        showToast('Erreur', 'Impossible de mettre à jour.', 'error');
+    }
+}
+
+async function deleteMistake(mistakeId) {
+    if (readOnly) return;
+    if (!confirm(currentLang === 'fr' ? 'Supprimer cette erreur ?' : '删除此错题？')) return;
+    try {
+        if (window.supabaseAuth && window.supabaseAuth.deleteMistake) {
+            await window.supabaseAuth.deleteMistake(mistakeId);
+            console.log('✅ 已从 Supabase 删除错题:', mistakeId);
+        }
+        allMistakes = allMistakes.filter(m => m.id !== mistakeId);
+        filteredMistakes = filteredMistakes.filter(m => m.id !== mistakeId);
+        renderMistakesList();
+        updateStats();
+        updateQuizBadge();
+        if (document.getElementById('tab-quiz').classList.contains('active')) {
+            renderQuiz();
+        }
+        saveMistakesToLocal();
+        showToast('Succès', 'Erreur supprimée!', 'success');
+    } catch (error) {
+        console.error('删除失败:', error);
+        showToast('Erreur', 'Impossible de supprimer.', 'error');
+    }
+}
+
+async function clearAllMistakes() {
+    if (readOnly) return;
+    if (!confirm(currentLang === 'fr' ? 'Supprimer toutes les erreurs ?' : '删除所有错题？')) return;
+    try {
+        if (window.supabaseAuth && window.supabaseAuth.clearAllMistakes) {
+            await window.supabaseAuth.clearAllMistakes(studentInfo.name);
+            console.log('✅ 已从 Supabase 清空所有错题');
+        }
+        allMistakes = [];
+        filteredMistakes = [];
+        renderMistakesList();
+        updateStats();
+        updateQuizBadge();
+        if (document.getElementById('tab-quiz').classList.contains('active')) {
+            renderQuiz();
+        }
+        saveMistakesToLocal();
+        showToast('Succès', 'Toutes les erreurs ont été supprimées!', 'success');
+    } catch (error) {
+        console.error('清空失败:', error);
+        showToast('Erreur', 'Impossible de supprimer.', 'error');
+    }
+}
+
+// ============================================================
+// 工具函数
+// ============================================================
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function getDifficultyClass(difficulty) {
+    if (!difficulty) return 'medium';
+    const d = difficulty.toLowerCase();
+    if (d.includes('facile') || d.includes('easy') || d.includes('simple')) return 'easy';
+    if (d.includes('difficile') || d.includes('hard')) return 'hard';
+    return 'medium';
+}
+
+function formatExplanation(text) {
+    if (!text) return '';
+    return esc(text).replace(/\n/g, '<br>');
+}
+
+function showLoading(show) {
+    document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+}
+
+function showToast(title, message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<div class="toast-title">${title}</div><div class="toast-message">${message}</div>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+function switchTab(tabId) {
+    if (tabId === 'quiz' && readOnly) return;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+
+    if (tabId === 'history') {
+        setTimeout(renderChart, 100);
+    }
+    if (tabId === 'mistakes') {
+        renderMistakesList();        // 🔥 进入错题 tab 时重画
+        populateFilterOptions();     // 🔥 重建筛选下拉
+    }
+    if (tabId === 'quiz') {
+        syncQuizOnEnter();
+    }
+    if (tabId === 'stats') {
+        renderStatsTab();            // 🔥 进入统计 tab 时重画
+    }
+    updateMenuLabel();
+    closeMenu();
+}
+function refreshData() {
+    showToast('Info', 'Rafraîchissement des données...', 'info');
+    loadAllData();
+}
+
+function goToTest() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const type = urlParams.get('type');
+    let testUrl = '/tests/etudiant/';
+    if (token) {
+        testUrl += `?token=${encodeURIComponent(token)}`;
+        if (type) testUrl += `&type=${type}`;
+    }
+    window.location.href = testUrl;
+}
+
+function goBackToHome() {
+    if (readOnly) { window.close(); return; }
+    if (confirm(currentLang === 'fr' ? 'Retourner à l\'accueil ?' : '返回主页？')) {
+        window.location.href = '/examen-civique/';
+    }
+}
+
+window.dashboard = {
+    loadAllData, refreshData, goToTest, goBackToHome,
+    switchTab, applyFilters, resetFilters,
+    toggleMastered, deleteMistake, clearAllMistakes,
+    studentInfo, allScores, allMistakes, setLang,
+    renderQuiz, resetQuiz, selectQuizOption, nextQuizQuestion,
+    scrollToBottom
+};
+
+console.log('✅ Tableau de bord chargé');
+</script>
+</body>
+</html>
