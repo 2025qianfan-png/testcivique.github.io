@@ -478,7 +478,7 @@ window.handleCoursClick = handleCoursClick;
   var closeBtn = document.getElementById('navClose');
   function closeNav() { if (links) links.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); document.body.classList.remove('nav-open'); }
   if (btn && links) {
-    btn.addEventListener('click', function() { links.classList.add('open'); if (backdrop) backdrop.classList.add('show'); document.body.classList.add('nav-open'); });
+    btn.addEventListener('click', function() { if (links.classList.contains('open')) { closeNav(); } else { links.classList.add('open'); if (backdrop) backdrop.classList.add('show'); document.body.classList.add('nav-open'); } });
   }
   if (closeBtn) closeBtn.addEventListener('click', closeNav);
   if (backdrop) backdrop.addEventListener('click', closeNav);

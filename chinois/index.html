@@ -15,16 +15,6 @@
 </head>
 <body class="page-chinois">
 
-<!-- LANGUAGE TOGGLE -->
-<div class="lang-toggle">
-    <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')">
-        <i class="fas fa-globe"></i> FR
-    </button>
-    <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')">
-        <i class="fas fa-globe"></i> 中文
-    </button>
-</div>
-
 <!-- HEADER -->
 <header class="main-header">
     <div class="container">
@@ -67,6 +57,10 @@
                     <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span id="logoutMenuItem">Déconnexion</span></a>
                 </div>
             </div>
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="langFr" onclick="switchLanguage('fr')"><i class="fas fa-globe"></i> FR</button>
+            <button class="lang-btn" id="langZh" onclick="switchLanguage('zh')"><i class="fas fa-globe"></i> 中文</button>
+        </div>
         </div>
     </div>
 </nav>

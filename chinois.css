@@ -86,6 +86,13 @@ body {
     color: var(--red);
 }
 
+.lang-toggle {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
 /* ============================================
    HEADER
    ============================================ */
@@ -1388,5 +1395,7 @@ body {
   .page-chinois .nav-close { display: block; position: absolute; top: 14px; right: 16px; background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; color: var(--red-dark); cursor: pointer; }
   .page-chinois .nav-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 22, 40, 0.5); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
   .page-chinois .nav-backdrop.show { opacity: 1; pointer-events: auto; }
-  .page-chinois body.nav-open { overflow: hidden; }
+  .page-chinois .nav-container { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+  .page-chinois .nav-container .hamburger { margin-left: auto; flex-shrink: 0; }
+  body.page-chinois.nav-open { overflow: hidden; }
 }
