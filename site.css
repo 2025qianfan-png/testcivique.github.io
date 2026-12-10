@@ -423,3 +423,221 @@ section[id] { scroll-margin-top: 130px; }
 .course-card .course-icon i { display: none; }
 
 .modal-body { padding-top: 4px; }
+
+/* ============================================================
+   DURCISSEMENT RESPONSIVE (toutes les pages)
+   Rien ne touche les bords de l'écran, rien ne déborde,
+   la navigation devient un hamburger sur mobile.
+   ============================================================ */
+html { overflow-x: hidden; }
+
+.container {
+  padding-left: max(22px, env(safe-area-inset-left));
+  padding-right: max(22px, env(safe-area-inset-right));
+}
+
+/* le sélecteur de langue existe sous deux noms selon la page */
+.lang-toggle {
+  position: fixed; top: 16px; right: 16px; z-index: 1200;
+  display: flex; gap: 4px; padding: 5px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px; box-shadow: 0 8px 24px rgba(15, 26, 58, 0.14);
+}
+
+/* boutons génériques .btn (cours-civique et autres pages) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-weight: 700; font-size: 0.98rem; border: none;
+  transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.btn-outline {
+  background: rgba(255, 255, 255, 0.88); color: var(--brand);
+  border: 2px solid rgba(26, 42, 92, 0.28); padding: 12px 26px; border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(15, 26, 58, 0.08);
+}
+.btn-outline:hover { background: #fff; border-color: var(--brand); transform: translateY(-2px); }
+.btn-small { padding: 10px 22px; font-size: 0.9rem; }
+.btn-features {
+  background: url('images/ui/orn-boat.png') left 18px center / 24px auto no-repeat,
+              url('images/ui/btn-navy.jpg') center / 100% 100% no-repeat;
+  color: #fff; padding: 14px 28px 14px 50px; border-radius: 999px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 24px rgba(26, 42, 92, 0.32);
+}
+.btn-features:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+/* logo d'en-tête quand c'est une icône (pas une image) */
+.header-logo i {
+  width: 92px; height: 92px; display: flex; align-items: center; justify-content: center;
+  background: #fff; color: var(--brand); border-radius: 50%; font-size: 2.4rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+/* hero centré sans image (cours-civique) + bannière illustrée */
+.hero .container > h2 { text-align: center; }
+.hero .container > p { text-align: center; margin-left: auto; margin-right: auto; }
+.hero-banner {
+  margin-top: 36px; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 20px 44px rgba(15, 26, 58, 0.18); transform: rotate(-0.6deg);
+}
+.hero-banner img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; }
+
+/* ---------- page cours-civique : atouts ---------- */
+.features-section { padding-top: 20px; }
+.features-header { text-align: center; max-width: 780px; margin: 0 auto 40px; }
+.features-tag {
+  display: inline-block; padding: 8px 18px; border-radius: 999px;
+  background: url('images/ui/btn-gold.jpg') center / 100% 100% no-repeat;
+  color: var(--brand); font-weight: 700; font-size: 0.9rem;
+  box-shadow: 0 6px 18px rgba(15, 26, 58, 0.1);
+}
+.features-header h2 {
+  font-family: 'Zhi Mang Xing', 'Montserrat', cursive; font-weight: 400;
+  font-size: 2.35rem; margin: 14px 0 10px; position: relative; display: inline-block;
+}
+.features-header h2::after {
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -4px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='8' viewBox='0 0 200 8'%3E%3Cpath d='M3 6 Q 50 1 100 5 T 197 4' fill='none' stroke='%23c0392b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.features-header p { color: var(--text-light); font-size: 1.02rem; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.feature-card {
+  background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 26px;
+  box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:nth-child(odd) { transform: rotate(-0.55deg); }
+.feature-card:nth-child(even) { transform: rotate(0.55deg); }
+.feature-card:hover { transform: rotate(0deg) translateY(-6px); box-shadow: 0 22px 44px rgba(15, 26, 58, 0.17); }
+.feature-card h3 { font-size: 1.15rem; margin: 14px 0 8px; }
+.feature-card p { color: var(--text-light); font-size: 0.95rem; }
+.feature-icon {
+  width: 92px; height: 92px; border-radius: 50%;
+  background: url('images/ui/btn-navy.jpg') center / cover no-repeat;
+  border: 4px solid #fff; box-shadow: 0 10px 24px rgba(15, 26, 58, 0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 2rem;
+}
+.feature-icon i { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.features-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 34px; }
+.features-audience, .features-cta-text {
+  background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 28px;
+  box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
+}
+.features-audience h4 { font-size: 1.05rem; margin-bottom: 10px; }
+.features-audience ul { list-style: none; }
+.features-audience li { padding: 7px 0; border-bottom: 1px dashed rgba(26, 42, 92, 0.12); color: var(--text-light); }
+.features-audience li:last-child { border-bottom: none; }
+.features-cta-text { display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.features-cta-text p { color: var(--text-light); }
+
+/* ---------- page cours-civique : les 3 niveaux ---------- */
+.cours-section { scroll-margin-top: 120px; }
+.cours-section.alt { background: rgba(233, 240, 248, 0.55); }
+.cours-header { text-align: center; margin-bottom: 34px; }
+.cours-header h2 {
+  font-family: 'Zhi Mang Xing', 'Montserrat', cursive; font-weight: 400;
+  font-size: 2.2rem; margin: 14px 0 8px;
+}
+.cours-badge {
+  display: inline-block; padding: 6px 16px; border-radius: 999px;
+  font-weight: 800; font-size: 0.85rem; margin: 0 3px;
+}
+.cours-badge.debutant { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: var(--blue); }
+.cours-badge.intermediaire { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--brand); }
+.cours-badge.avance { background: url('images/ui/btn-gold.jpg') center / 100% 100% no-repeat; color: var(--brand); }
+.cours-badge.populaire { background: url('images/ui/btn-pink.jpg') center / 100% 100% no-repeat; color: var(--red); }
+.cours-price { font-size: 1.9rem; font-weight: 800; color: var(--red); margin-top: 6px; }
+.cours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.cours-info, .cours-programme {
+  background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 28px;
+  box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
+}
+.cours-info { transform: rotate(-0.5deg); }
+.cours-programme { transform: rotate(0.5deg); }
+.cours-info h3, .cours-programme h3 { font-size: 1.15rem; margin-bottom: 12px; }
+.cours-info p { color: var(--text-light); margin-bottom: 10px; }
+.audience-list { list-style: none; }
+.audience-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; color: var(--text-light); }
+.audience-list li i { color: var(--green); margin-top: 4px; }
+.cours-details { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; color: var(--text-light); font-size: 0.9rem; }
+.cours-details i { color: var(--orange); margin-right: 5px; }
+.programme-list { list-style: none; }
+.programme-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed rgba(26, 42, 92, 0.14); color: var(--text); }
+.programme-list li:last-child { border-bottom: none; }
+.module-number {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: url('images/ui/btn-navy.jpg') center / cover no-repeat;
+  color: #fff; font-weight: 800; font-size: 0.85rem;
+}
+.cours-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+
+/* ---------- page cours-civique : comparaison ---------- */
+.comparaison-section h2 {
+  font-family: 'Zhi Mang Xing', 'Montserrat', cursive; font-weight: 400;
+  font-size: 2.2rem; text-align: center; margin-bottom: 34px;
+}
+.comparaison-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.comparaison-card {
+  background: #fff; border-radius: 30px 34px 28px 36px; padding: 30px 26px; text-align: center;
+  box-shadow: 0 12px 30px rgba(15, 26, 58, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.comparaison-card:nth-child(odd) { transform: rotate(-0.55deg); }
+.comparaison-card:nth-child(even) { transform: rotate(0.55deg); }
+.comparaison-card:hover { transform: rotate(0deg) translateY(-6px); box-shadow: 0 22px 44px rgba(15, 26, 58, 0.17); }
+.comparaison-card.featured { border: 2px solid rgba(230, 126, 34, 0.55); }
+.comp-price { font-size: 2rem; font-weight: 800; color: var(--brand); margin: 10px 0 14px; }
+.comparaison-card ul { list-style: none; margin-bottom: 18px; }
+.comparaison-card li { padding: 6px 0; color: var(--text-light); border-bottom: 1px dashed rgba(26, 42, 92, 0.12); }
+.comparaison-card li:last-child { border-bottom: none; }
+.modal-contact-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; }
+.modal-contact-item i { color: var(--orange); }
+.modal-actions { margin-top: 20px; text-align: center; }
+
+/* ---------- mobile : tout tient dans l'écran ---------- */
+@media (max-width: 768px) {
+  .language-toggle, .lang-toggle {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+  .header-logo i { width: 64px; height: 64px; font-size: 1.7rem; }
+  .hero-banner { transform: none; margin-top: 26px; }
+  .hero-banner img { aspect-ratio: 16 / 10; }
+  .features-grid, .cours-grid, .comparaison-grid, .features-cta { grid-template-columns: 1fr; }
+  .feature-card:nth-child(n), .cours-info, .cours-programme, .comparaison-card:nth-child(n) { transform: none; }
+  .cours-info, .cours-programme, .features-audience, .features-cta-text { padding: 24px 20px; }
+  .cours-actions .btn, .cours-actions .btn-primary, .cours-actions .btn-outline { width: 100%; }
+  .modal-content { width: calc(100vw - 32px); }
+  .toast-container { width: calc(100vw - 32px); }
+  .toast { width: 100%; justify-content: center; text-align: center; }
+  .footer-bottom { justify-content: center; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  section { padding: 44px 0; }
+  .hero h2 { font-size: 1.85rem; }
+  .section-header h2, .features-header h2, .cours-header h2, .comparaison-section h2 { font-size: 1.75rem; }
+  .cours-price { font-size: 1.6rem; }
+  .comp-price { font-size: 1.7rem; }
+  .exams-grid, .courses-grid, .resources-grid, .feedback-list { grid-template-columns: 1fr; }
+  .exam-card, .course-card, .resource-card, .feature-card { padding: 24px 20px; }
+}
+
+/* ============================================================
+   PAGE : cours civique (cours-civique.html) — éléments sur
+   mesure, jamais réutilisés ailleurs.
+   Hero : la petite fille en robe rouge en classe de civisme.
+   Médailles des 6 atouts : tutorat, cible, parole,
+   ordinateur, cœur, pousse.
+   ============================================================ */
+.feature-card:nth-child(1) .feature-icon { background: url('images/civique/med-tutor.jpg') center / cover no-repeat; }
+.feature-card:nth-child(2) .feature-icon { background: url('images/civique/med-target.jpg') center / cover no-repeat; }
+.feature-card:nth-child(3) .feature-icon { background: url('images/civique/med-speak.jpg') center / cover no-repeat; }
+.feature-card:nth-child(4) .feature-icon { background: url('images/civique/med-laptop.jpg') center / cover no-repeat; }
+.feature-card:nth-child(5) .feature-icon { background: url('images/civique/med-heart.jpg') center / cover no-repeat; }
+.feature-card:nth-child(6) .feature-icon { background: url('images/civique/med-grow.jpg') center / cover no-repeat; }
+.feature-card .feature-icon i { display: none; }

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Nos formations civiques - Mille Voiles</title>
     <link rel="icon" href="icons/icon-192x192.png" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600;700&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="cours-civique.css">
+    <link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
     <div class="container">
         <div class="header-content">
             <div class="header-logo">
-                <i class="fas fa-landmark"></i>
+                <img src="images/logo.png" alt="Mille Voiles">
             </div>
             <div class="header-text">
                 <h1><span id="mainTitle">Nos formations civiques</span></h1>
@@ -42,6 +42,7 @@
         <a href="index.html" class="nav-brand">
             <i class="fas fa-sailboat"></i> <span id="navBrand">Mille Voiles</span>
         </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
         <div class="nav-links" id="navLinks">
             <a href="examen-civique.html" id="navBack"><i class="fas fa-arrow-left"></i> <span id="navBackText">Retour</span></a>
             <a href="#debutant" id="navDebutant">Débutant</a>
@@ -56,6 +57,7 @@
     <div class="container">
         <h2 id="heroTitle">Choisissez la formation <span class="highlight">adaptée à votre niveau</span></h2>
         <p id="heroDesc">Trois parcours conçus pour vous accompagner pas à pas vers la réussite de l'examen civique.</p>
+        <div class="hero-banner"><img src="images/civique/hero-class.jpg" alt="La petite fille en robe rouge en classe de civisme, drapeau français, tour Eiffel par la fenêtre"></div>
     </div>
 </section>
 
@@ -374,5 +376,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cours-civique.js"></script>
+<script>
+// menu hamburger (mobile)
+(function() {
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  if (!toggle || !links) return;
+  function closeMenu() {
+    links.classList.remove('open');
+    toggle.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.addEventListener('click', function() {
+    var open = links.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', closeMenu);
+  });
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) closeMenu();
+  });
+})();
+</script>
 </body>
 </html>

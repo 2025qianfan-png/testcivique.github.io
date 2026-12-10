@@ -1235,3 +1235,42 @@ h1, h2, h3, h4 { font-family: 'Montserrat', 'Noto Sans SC', sans-serif; line-hei
   background-size: 42px auto;
   background-repeat: no-repeat;
 }
+
+/* ============================================
+   V7b · DURCISSEMENT RESPONSIVE
+   Rien ne touche les bords, rien ne déborde,
+   le mini-lecteur et le sélecteur de langue
+   respectent les encoches (safe-area).
+   ============================================ */
+html { overflow-x: hidden; }
+
+.container {
+  padding-left: max(22px, env(safe-area-inset-left));
+  padding-right: max(22px, env(safe-area-inset-right));
+}
+
+.video-player.is-floating {
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 768px) {
+  .lang-toggle {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+  .video-player.is-floating {
+    width: min(260px, calc(100vw - 28px));
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .modal-content { width: calc(100vw - 32px); }
+  .hero { min-height: 0; padding: 60px 0 44px; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 1.85rem; }
+  .section-title { font-size: 1.75rem; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+  .hero-buttons { flex-direction: column; }
+}
