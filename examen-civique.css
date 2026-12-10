@@ -2550,18 +2550,6 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .hero .container { position: relative; z-index: 1; }
 .page-hub .hero h2, .page-hub .hero p { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
 
-/* petales qui tombent doucement dans le hero */
-.page-hub .hero-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.page-hub .hero-petals span { position: absolute; top: -18px; width: 13px; height: 11px; border-radius: 60% 40% 60% 40%; background: rgba(244, 168, 188, 0.85); animation: heroPetalFall 11s linear infinite; }
-.page-hub .hero-petals span:nth-child(1) { left: 6%; animation-delay: 0s; }
-.page-hub .hero-petals span:nth-child(2) { left: 18%; animation-delay: -3s; animation-duration: 13s; }
-.page-hub .hero-petals span:nth-child(3) { left: 31%; animation-delay: -6s; }
-.page-hub .hero-petals span:nth-child(4) { left: 44%; animation-delay: -2s; animation-duration: 14s; }
-.page-hub .hero-petals span:nth-child(5) { left: 57%; animation-delay: -8s; }
-.page-hub .hero-petals span:nth-child(6) { left: 69%; animation-delay: -4s; animation-duration: 12s; }
-.page-hub .hero-petals span:nth-child(7) { left: 82%; animation-delay: -5s; }
-.page-hub .hero-petals span:nth-child(8) { left: 93%; animation-delay: -7s; animation-duration: 15s; }
-@keyframes heroPetalFall { to { transform: translateY(110vh) rotate(320deg); opacity: 0.7; } }
 
 /* medaillons peints sur les cartes de formation (rond, image entiere) */
 .page-hub .course-card .course-icon { width: 92px; height: 92px; margin: 0 auto 10px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(0, 64, 128, 0.25); display: flex; align-items: center; justify-content: center; font-size: 0; }
@@ -2656,3 +2644,23 @@ button.faq-question { width: 100%; border: 0; font: inherit; color: inherit; tex
 .page-hub .main-footer { background: linear-gradient(180deg, #0a2a5c, #0a1628); position: relative; overflow: hidden; }
 .page-hub .main-footer::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 28% 68%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 45% 15%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 62% 55%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 78% 28%, rgba(255,255,255,0.9), transparent), radial-gradient(1px 1px at 90% 62%, rgba(255,255,255,0.7), transparent); pointer-events: none; }
 .page-hub .main-footer .container { position: relative; z-index: 1; }
+
+/* ---------- icones thematiques : taille fixe (sinon le medaillon s'ecrase) + 2 derniers medaillons ---------- */
+.page-hub .theme-icon { width: 84px; height: 84px; margin: 0 auto 15px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(0, 64, 128, 0.22); display: flex; align-items: center; justify-content: center; font-size: 0; flex-shrink: 0; }
+.page-hub .theme-card:nth-child(4) .theme-icon { background: url('images/hub/theme-culture.jpg') center / cover no-repeat; }
+.page-hub .theme-card:nth-child(5) .theme-icon { background: url('images/hub/theme-vie.jpg') center / cover no-repeat; }
+.page-hub .theme-card:nth-child(4) .theme-icon i, .page-hub .theme-card:nth-child(5) .theme-icon i { display: none; }
+
+/* ---------- icones KPI : medaillons peints (le caractere chinois est retire) ---------- */
+.page-hub .kpi-card:nth-child(1) .kpi-card-icon { background: url('images/hub/kpi-students.jpg') center / cover no-repeat; }
+.page-hub .kpi-card:nth-child(2) .kpi-card-icon { background: url('images/hub/kpi-success.jpg') center / cover no-repeat; }
+
+/* ---------- tous les autres boutons : peints aussi ---------- */
+.page-hub .btn-outline, .page-hub .btn-secondary { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; }
+.page-hub .load-more-btn { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: #fff; border-color: transparent; }
+.page-hub .lang-btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; }
+.page-hub .lang-btn.active { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: #fff; }
+.page-hub .device-btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; }
+.page-hub .device-btn.active { background: url('images/ui/btn-sky.jpg') center / 100% 100% no-repeat; color: #fff; }
+.page-hub .install-btn, .page-hub .pwa-install-btn { background: url('images/ui/btn-gold.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; }
+.page-hub .user-menu-btn { background: url('images/ui/btn-cream.jpg') center / 100% 100% no-repeat; color: var(--primary-blue); border-color: transparent; }
