@@ -562,14 +562,15 @@ function renderCourses() {
     if (!container) return;
 
     const courseItems = [
-        { icon: 'fa-seedling', title: dict[currentLang].course1Title, level: 'A1 · A2', desc: dict[currentLang].course1Desc, duration: dict[currentLang].course1Duration, group: dict[currentLang].course1Group },
-        { icon: 'fa-rocket', title: dict[currentLang].course2Title, level: 'B1 · B2', desc: dict[currentLang].course2Desc, duration: dict[currentLang].course2Duration, group: dict[currentLang].course2Group },
-        { icon: 'fa-crown', title: dict[currentLang].course3Title, level: 'C1 · C2', desc: dict[currentLang].course3Desc, duration: dict[currentLang].course3Duration, group: dict[currentLang].course3Group },
-        { icon: 'fa-handshake', title: dict[currentLang].course4Title, level: 'B2 · C1', desc: dict[currentLang].course4Desc, duration: dict[currentLang].course4Duration, group: dict[currentLang].course4Group }
+        { icon: 'fa-seedling', art: 'images/fr/course-a1.jpg', title: dict[currentLang].course1Title, level: 'A1 · A2', desc: dict[currentLang].course1Desc, duration: dict[currentLang].course1Duration, group: dict[currentLang].course1Group },
+        { icon: 'fa-rocket', art: 'images/fr/course-b1.jpg', title: dict[currentLang].course2Title, level: 'B1 · B2', desc: dict[currentLang].course2Desc, duration: dict[currentLang].course2Duration, group: dict[currentLang].course2Group },
+        { icon: 'fa-crown', art: 'images/fr/course-c1.jpg', title: dict[currentLang].course3Title, level: 'C1 · C2', desc: dict[currentLang].course3Desc, duration: dict[currentLang].course3Duration, group: dict[currentLang].course3Group },
+        { icon: 'fa-handshake', art: 'images/fr/course-pro.jpg', title: dict[currentLang].course4Title, level: 'B2 · C1', desc: dict[currentLang].course4Desc, duration: dict[currentLang].course4Duration, group: dict[currentLang].course4Group }
     ];
 
     container.innerHTML = courseItems.map((item, index) => `
         <div class="course-card ${index === 1 ? 'featured' : ''}" onclick="handleCourseClick(event)">
+            <div class="course-art"><img src="${item.art}" alt=""></div>
             <div class="course-icon"><i class="fas ${item.icon}"></i></div>
             <h3>${item.title}</h3>
             <div class="course-level">${item.level}</div>
